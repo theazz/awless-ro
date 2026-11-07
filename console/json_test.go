@@ -233,4 +233,13 @@ func TestJSONWithholdsUserData(t *testing.T) {
 	if bytes.Contains(w.Bytes(), []byte(script)) {
 		t.Errorf("list --format json printed the UserData value: %s", w.String())
 	}
+
+	// `list <service> --format json` has a displayer of its own.
+	service := printJSON(t, g)
+	if bytes.Contains(service, []byte(script)) {
+		t.Errorf("list <service> --format json printed the UserData value: %s", service)
+	}
+	if !bytes.Contains(service, []byte("withheld")) {
+		t.Errorf("list <service> --format json should carry the notice: %s", service)
+	}
 }

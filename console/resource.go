@@ -46,6 +46,8 @@ type tableResourceDisplayer struct {
 //
 // JSON follows the same rule (JSONProperties): it is what a program, or an LLM behind
 // an MCP server, reads, and a secret in its input is no better than one on screen.
+// So does the per-service table (`list infra`), which prints every property of every
+// resource rather than a chosen set of columns.
 var withheldProperties = map[string]bool{
 	properties.UserData: true,
 }

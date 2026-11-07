@@ -2,6 +2,8 @@ package commands
 
 import (
 	"bytes"
+	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -178,5 +180,42 @@ func TestShowPropertiesAreTheListObject(t *testing.T) {
 	}
 	if fromShow.String() != fromList.String() {
 		t.Fatalf("show:\n%s\nlist:\n%s", fromShow.String(), fromList.String())
+	}
+}
+
+// show --format json withholds a bootstrap script as the table does, and
+// --values-for UserData, which names it, still prints it.
+func TestShowJSONWithholdsUserData(t *testing.T) {
+	const script = "IyEvYmluL2Jhc2gKZXhwb3J0IERCX1BBU1NXT1JEPWh1bnRlcjI="
+	g := graph.NewGraph()
+	if err := g.AddResource(
+		resourcetest.LaunchConfig("lc-1").Prop(p.Name, "web-lc").Prop(p.UserData, script).Build(),
+	); err != nil {
+		t.Fatal(err)
+	}
+	res, err := g.GetResource("launchconfiguration", "lc-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	out, err := buildShowOutput(res, g, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	notice, _ := out.Properties[p.UserData].(string)
+	if strings.Contains(notice, script) || !strings.Contains(notice, "withheld") {
+		t.Errorf("show --format json UserData = %v, want the withheld notice", out.Properties[p.UserData])
+	}
+
+	savedFormat, savedStdout := formatGlobalFlag, stdout
+	t.Cleanup(func() { formatGlobalFlag, stdout = savedFormat, savedStdout })
+	var w bytes.Buffer
+	formatGlobalFlag, stdout = "json", &w
+	showResourceValuesOnlyFor(res, []string{"UserData"})
+	if !json.Valid(w.Bytes()) {
+		t.Fatalf("--values-for UserData --format json is not JSON: %s", w.String())
+	}
+	if !strings.Contains(w.String(), script) {
+		t.Errorf("--values-for UserData should print the value it names: %s", w.String())
 	}
 }

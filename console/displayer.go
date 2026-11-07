@@ -738,7 +738,11 @@ func (d *multiResourcesTableDisplayer) Print(w io.Writer) error {
 				row[0] = t
 				row[1] = nameOrID(res)
 				row[2] = header.title()
-				row[3] = header.format(val)
+				if withheldProperties[prop] {
+					row[3] = withheldNotice(prop, val)
+				} else {
+					row[3] = header.format(val)
+				}
 				values = append(values, row[:])
 			}
 		}
