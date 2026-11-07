@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/theazz/awless-ro/cloud"
 	p "github.com/theazz/awless-ro/cloud/properties"
 	"github.com/theazz/awless-ro/graph"
 	"github.com/theazz/awless-ro/graph/resourcetest"
@@ -44,6 +45,62 @@ func jsonGraph(t *testing.T) *graph.Graph {
 	return g
 }
 
+// newTypesGraph holds the resource types that landed after --format json did, each
+// with the properties its aws/conv mapping produces. Two tables come in out of id
+// order, and one of the two log groups has no retention.
+func newTypesGraph(t *testing.T) *graph.Graph {
+	t.Helper()
+	created := time.Date(2026, 10, 1, 8, 30, 0, 0, time.UTC)
+	tags := []string{"Env=prod"}
+	g := graph.NewGraph()
+	err := g.AddResource(
+		resourcetest.FileSystem("fs-1").Prop(p.Arn, "arn:aws:elasticfilesystem:eu-west-1:123456789012:file-system/fs-1").
+			Prop(p.Name, "shared").Prop(p.State, "available").Prop(p.MountTargetCount, 0).
+			Prop(p.AvailabilityZone, "eu-west-1a").Prop(p.Size, 6144).Prop(p.PerformanceMode, "generalPurpose").
+			Prop(p.ThroughputMode, "bursting").Prop(p.Encrypted, true).Prop(p.Created, created).Prop(p.Tags, tags).Build(),
+		resourcetest.Table("users").Prop(p.Arn, "arn:aws:dynamodb:eu-west-1:123456789012:table/users").
+			Prop(p.Name, "users").Prop(p.State, "ACTIVE").Prop(p.ItemCount, 1200).Prop(p.Size, 524288).
+			Prop(p.BillingMode, "PAY_PER_REQUEST").Prop(p.Created, created).Build(),
+		resourcetest.Table("orders").Prop(p.Arn, "arn:aws:dynamodb:eu-west-1:123456789012:table/orders").
+			Prop(p.Name, "orders").Prop(p.State, "ACTIVE").Prop(p.ItemCount, 0).Prop(p.Size, 0).
+			Prop(p.BillingMode, "PROVISIONED").Prop(p.Created, created).Build(),
+		resourcetest.EksCluster("prod").Prop(p.Arn, "arn:aws:eks:eu-west-1:123456789012:cluster/prod").
+			Prop(p.Name, "prod").Prop(p.State, "ACTIVE").Prop(p.Version, "1.31").Prop(p.PlatformVersion, "eks.12").
+			Prop(p.Endpoint, "https://ABCDEF.gr7.eu-west-1.eks.amazonaws.com").Prop(p.Created, created).Prop(p.Tags, tags).Build(),
+		resourcetest.KmsKey("1234abcd-12ab-34cd-56ef-1234567890ab").
+			Prop(p.Arn, "arn:aws:kms:eu-west-1:123456789012:key/1234abcd-12ab-34cd-56ef-1234567890ab").
+			Prop(p.Description, "app data").Prop(p.State, "Enabled").Prop(p.KeyManager, "CUSTOMER").
+			Prop(p.KeyUsage, "ENCRYPT_DECRYPT").Prop(p.KeySpec, "SYMMETRIC_DEFAULT").Prop(p.MultiRegion, false).
+			Prop(p.Created, created).Build(),
+		resourcetest.Secret("arn:aws:secretsmanager:eu-west-1:123456789012:secret:db-AbCdEf").
+			Prop(p.Arn, "arn:aws:secretsmanager:eu-west-1:123456789012:secret:db-AbCdEf").
+			Prop(p.Name, "db").Prop(p.Description, "database credentials").Prop(p.RotationEnabled, true).
+			Prop(p.LastRotated, created).Prop(p.Modified, created).Prop(p.LastAccessed, created).
+			Prop(p.Created, created).Prop(p.Tags, tags).Build(),
+		resourcetest.Parameter("/app/db/host").Prop(p.Arn, "arn:aws:ssm:eu-west-1:123456789012:parameter/app/db/host").
+			Prop(p.Name, "/app/db/host").Prop(p.Type, "SecureString").Prop(p.Tier, "Standard").Prop(p.Version, "3").
+			Prop(p.Description, "database host").Prop(p.KMSKey, "alias/aws/ssm").Prop(p.Modified, created).
+			Prop(p.ModifiedBy, "arn:aws:iam::123456789012:user/ops").Build(),
+		resourcetest.Api("a1b2c3").Prop(p.Name, "public").Prop(p.Protocol, "HTTP").
+			Prop(p.Endpoint, "https://a1b2c3.execute-api.eu-west-1.amazonaws.com").Prop(p.Description, "public api").
+			Prop(p.Created, created).Prop(p.Tags, tags).Build(),
+		resourcetest.Trail("arn:aws:cloudtrail:eu-west-1:123456789012:trail/audit").
+			Prop(p.Arn, "arn:aws:cloudtrail:eu-west-1:123456789012:trail/audit").Prop(p.Name, "audit").
+			Prop(p.Bucket, "audit-logs").Prop(p.MultiRegion, true).Prop(p.OrganizationTrail, false).
+			Prop(p.LogFileValidation, true).Build(),
+		resourcetest.LogGroup("arn:aws:logs:eu-west-1:123456789012:log-group:/app/web").
+			Prop(p.Arn, "arn:aws:logs:eu-west-1:123456789012:log-group:/app/web").Prop(p.Name, "/app/web").
+			Prop(p.Class, "STANDARD").Prop(p.RetentionDays, 30).Prop(p.Size, 2048).Prop(p.Created, created).Build(),
+		resourcetest.LogGroup("arn:aws:logs:eu-west-1:123456789012:log-group:/app/batch").
+			Prop(p.Arn, "arn:aws:logs:eu-west-1:123456789012:log-group:/app/batch").Prop(p.Name, "/app/batch").
+			Prop(p.Class, "STANDARD").Prop(p.Size, 0).Prop(p.Created, created).Build(),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
 func printJSON(t *testing.T, g *graph.Graph, opts ...optsFn) []byte {
 	t.Helper()
 	displayer, err := BuildOptions(append([]optsFn{WithFormat("json")}, opts...)...).SetSource(g).Build()
@@ -70,6 +127,16 @@ func TestListJSONGolden(t *testing.T) {
 		{"list-service", jsonGraph, nil},
 		{"list-service-empty", func(*testing.T) *graph.Graph { return graph.NewGraph() }, nil},
 		{"list-service-ids", jsonGraph, []optsFn{WithIDsOnly(true)}},
+		{"list-filesystems", newTypesGraph, []optsFn{WithRdfType(cloud.FileSystem)}},
+		{"list-tables", newTypesGraph, []optsFn{WithRdfType(cloud.Table)}},
+		{"list-eksclusters", newTypesGraph, []optsFn{WithRdfType(cloud.EksCluster)}},
+		{"list-kmskeys", newTypesGraph, []optsFn{WithRdfType(cloud.KmsKey)}},
+		{"list-secrets", newTypesGraph, []optsFn{WithRdfType(cloud.Secret)}},
+		{"list-parameters", newTypesGraph, []optsFn{WithRdfType(cloud.Parameter)}},
+		{"list-apis", newTypesGraph, []optsFn{WithRdfType(cloud.Api)}},
+		{"list-trails", newTypesGraph, []optsFn{WithRdfType(cloud.Trail)}},
+		{"list-loggroups", newTypesGraph, []optsFn{WithRdfType(cloud.LogGroup)}},
+		{"list-service-newtypes", newTypesGraph, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -83,6 +150,18 @@ func TestListJSONGolden(t *testing.T) {
 			}
 			golden.Assert(t, c.name, first)
 		})
+	}
+}
+
+// The table shows "never" for a log group without retention (#83); JSON leaves the
+// key out, as it did before, so scripts keep testing for its absence.
+func TestJSONLogGroupWithoutRetentionHasNoRetentionDays(t *testing.T) {
+	res, err := newTypesGraph(t).GetResource(cloud.LogGroup, "arn:aws:logs:eu-west-1:123456789012:log-group:/app/batch")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := JSONProperties(res)[p.RetentionDays]; ok {
+		t.Fatalf("RetentionDays = %v, want no key", v)
 	}
 }
 

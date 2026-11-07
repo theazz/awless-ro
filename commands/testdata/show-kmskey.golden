@@ -1,0 +1,21 @@
+{
+ "type": "kmskey",
+ "properties": {
+  "Created": "2026-10-01T08:30:00Z",
+  "Description": "app data",
+  "ID": "key-1",
+  "KeyManager": "CUSTOMER",
+  "KeySpec": "SYMMETRIC_DEFAULT",
+  "MultiRegion": false,
+  "State": "Enabled"
+ },
+ "parents": [
+  {
+   "id": "eu-west-1",
+   "type": "region"
+  }
+ ],
+ "children": [],
+ "appliedOn": [],
+ "dependingOn": []
+}

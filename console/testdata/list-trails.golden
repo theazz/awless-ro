@@ -1,0 +1,11 @@
+[
+ {
+  "Arn": "arn:aws:cloudtrail:eu-west-1:123456789012:trail/audit",
+  "Bucket": "audit-logs",
+  "ID": "arn:aws:cloudtrail:eu-west-1:123456789012:trail/audit",
+  "LogFileValidation": true,
+  "MultiRegion": true,
+  "Name": "audit",
+  "OrganizationTrail": false
+ }
+]

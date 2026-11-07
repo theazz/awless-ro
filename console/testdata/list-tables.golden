@@ -1,0 +1,22 @@
+[
+ {
+  "Arn": "arn:aws:dynamodb:eu-west-1:123456789012:table/orders",
+  "BillingMode": "PROVISIONED",
+  "Created": "2026-10-01T08:30:00Z",
+  "ID": "orders",
+  "ItemCount": 0,
+  "Name": "orders",
+  "Size": 0,
+  "State": "ACTIVE"
+ },
+ {
+  "Arn": "arn:aws:dynamodb:eu-west-1:123456789012:table/users",
+  "BillingMode": "PAY_PER_REQUEST",
+  "Created": "2026-10-01T08:30:00Z",
+  "ID": "users",
+  "ItemCount": 1200,
+  "Name": "users",
+  "Size": 524288,
+  "State": "ACTIVE"
+ }
+]

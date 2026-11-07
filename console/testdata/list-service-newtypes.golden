@@ -1,0 +1,143 @@
+{
+ "apis": [
+  {
+   "Created": "2026-10-01T08:30:00Z",
+   "Description": "public api",
+   "Endpoint": "https://a1b2c3.execute-api.eu-west-1.amazonaws.com",
+   "ID": "a1b2c3",
+   "Name": "public",
+   "Protocol": "HTTP",
+   "Tags": [
+    "Env=prod"
+   ]
+  }
+ ],
+ "eksclusters": [
+  {
+   "Arn": "arn:aws:eks:eu-west-1:123456789012:cluster/prod",
+   "Created": "2026-10-01T08:30:00Z",
+   "Endpoint": "https://ABCDEF.gr7.eu-west-1.eks.amazonaws.com",
+   "ID": "prod",
+   "Name": "prod",
+   "PlatformVersion": "eks.12",
+   "State": "ACTIVE",
+   "Tags": [
+    "Env=prod"
+   ],
+   "Version": "1.31"
+  }
+ ],
+ "filesystems": [
+  {
+   "Arn": "arn:aws:elasticfilesystem:eu-west-1:123456789012:file-system/fs-1",
+   "AvailabilityZone": "eu-west-1a",
+   "Created": "2026-10-01T08:30:00Z",
+   "Encrypted": true,
+   "ID": "fs-1",
+   "MountTargetCount": 0,
+   "Name": "shared",
+   "PerformanceMode": "generalPurpose",
+   "Size": 6144,
+   "State": "available",
+   "Tags": [
+    "Env=prod"
+   ],
+   "ThroughputMode": "bursting"
+  }
+ ],
+ "kmskeys": [
+  {
+   "Arn": "arn:aws:kms:eu-west-1:123456789012:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+   "Created": "2026-10-01T08:30:00Z",
+   "Description": "app data",
+   "ID": "1234abcd-12ab-34cd-56ef-1234567890ab",
+   "KeyManager": "CUSTOMER",
+   "KeySpec": "SYMMETRIC_DEFAULT",
+   "KeyUsage": "ENCRYPT_DECRYPT",
+   "MultiRegion": false,
+   "State": "Enabled"
+  }
+ ],
+ "loggroups": [
+  {
+   "Arn": "arn:aws:logs:eu-west-1:123456789012:log-group:/app/batch",
+   "Class": "STANDARD",
+   "Created": "2026-10-01T08:30:00Z",
+   "ID": "arn:aws:logs:eu-west-1:123456789012:log-group:/app/batch",
+   "Name": "/app/batch",
+   "Size": 0
+  },
+  {
+   "Arn": "arn:aws:logs:eu-west-1:123456789012:log-group:/app/web",
+   "Class": "STANDARD",
+   "Created": "2026-10-01T08:30:00Z",
+   "ID": "arn:aws:logs:eu-west-1:123456789012:log-group:/app/web",
+   "Name": "/app/web",
+   "RetentionDays": 30,
+   "Size": 2048
+  }
+ ],
+ "parameters": [
+  {
+   "Arn": "arn:aws:ssm:eu-west-1:123456789012:parameter/app/db/host",
+   "Description": "database host",
+   "ID": "/app/db/host",
+   "KMSKey": "alias/aws/ssm",
+   "Modified": "2026-10-01T08:30:00Z",
+   "ModifiedBy": "arn:aws:iam::123456789012:user/ops",
+   "Name": "/app/db/host",
+   "Tier": "Standard",
+   "Type": "SecureString",
+   "Version": "3"
+  }
+ ],
+ "secrets": [
+  {
+   "Arn": "arn:aws:secretsmanager:eu-west-1:123456789012:secret:db-AbCdEf",
+   "Created": "2026-10-01T08:30:00Z",
+   "Description": "database credentials",
+   "ID": "arn:aws:secretsmanager:eu-west-1:123456789012:secret:db-AbCdEf",
+   "LastAccessed": "2026-10-01T08:30:00Z",
+   "LastRotated": "2026-10-01T08:30:00Z",
+   "Modified": "2026-10-01T08:30:00Z",
+   "Name": "db",
+   "RotationEnabled": true,
+   "Tags": [
+    "Env=prod"
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "Arn": "arn:aws:dynamodb:eu-west-1:123456789012:table/orders",
+   "BillingMode": "PROVISIONED",
+   "Created": "2026-10-01T08:30:00Z",
+   "ID": "orders",
+   "ItemCount": 0,
+   "Name": "orders",
+   "Size": 0,
+   "State": "ACTIVE"
+  },
+  {
+   "Arn": "arn:aws:dynamodb:eu-west-1:123456789012:table/users",
+   "BillingMode": "PAY_PER_REQUEST",
+   "Created": "2026-10-01T08:30:00Z",
+   "ID": "users",
+   "ItemCount": 1200,
+   "Name": "users",
+   "Size": 524288,
+   "State": "ACTIVE"
+  }
+ ],
+ "trails": [
+  {
+   "Arn": "arn:aws:cloudtrail:eu-west-1:123456789012:trail/audit",
+   "Bucket": "audit-logs",
+   "ID": "arn:aws:cloudtrail:eu-west-1:123456789012:trail/audit",
+   "LogFileValidation": true,
+   "MultiRegion": true,
+   "Name": "audit",
+   "OrganizationTrail": false
+  }
+ ]
+}

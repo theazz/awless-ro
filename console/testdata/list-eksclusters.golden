@@ -1,0 +1,15 @@
+[
+ {
+  "Arn": "arn:aws:eks:eu-west-1:123456789012:cluster/prod",
+  "Created": "2026-10-01T08:30:00Z",
+  "Endpoint": "https://ABCDEF.gr7.eu-west-1.eks.amazonaws.com",
+  "ID": "prod",
+  "Name": "prod",
+  "PlatformVersion": "eks.12",
+  "State": "ACTIVE",
+  "Tags": [
+   "Env=prod"
+  ],
+  "Version": "1.31"
+ }
+]

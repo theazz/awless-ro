@@ -1,0 +1,19 @@
+{
+ "type": "loggroup",
+ "properties": {
+  "Created": "2026-10-01T08:30:00Z",
+  "ID": "loggroup-1",
+  "Name": "/app/web",
+  "RetentionDays": 30,
+  "Size": 2048
+ },
+ "parents": [
+  {
+   "id": "eu-west-1",
+   "type": "region"
+  }
+ ],
+ "children": [],
+ "appliedOn": [],
+ "dependingOn": []
+}

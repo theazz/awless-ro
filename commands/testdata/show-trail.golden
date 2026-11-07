@@ -1,0 +1,19 @@
+{
+ "type": "trail",
+ "properties": {
+  "Bucket": "audit-logs",
+  "ID": "trail-1",
+  "LogFileValidation": true,
+  "MultiRegion": true,
+  "Name": "audit"
+ },
+ "parents": [
+  {
+   "id": "eu-west-1",
+   "type": "region"
+  }
+ ],
+ "children": [],
+ "appliedOn": [],
+ "dependingOn": []
+}
