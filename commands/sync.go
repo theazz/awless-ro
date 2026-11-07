@@ -120,13 +120,33 @@ var syncCmd = &cobra.Command{
 			sort.Slice(out.Services, func(i, j int) bool { return out.Services[i].Name < out.Services[j].Name })
 			printJSON(out)
 		}
-		// One service refused is an account with limited permissions, and the rest is
-		// still worth having; nothing synced at all is a failure.
-		if len(failed) > 0 && len(failed) == len(graphs) {
+		if nothingSynced(out.Services) {
 			exitOn(errors.New("nothing could be synced"))
 		}
 		return nil
 	},
+}
+
+// nothingSynced reports whether sync failed as a whole: every service reported an
+// error and not one resource was read. One service refused is an account with
+// limited permissions, and the rest is still worth having. An error alone is not
+// enough either: a service with one fetcher denied still returns, and writes, what
+// the others read, so a role allowed only ec2:Describe* has its instances synced.
+func nothingSynced(services []syncedService) bool {
+	if len(services) == 0 {
+		return false
+	}
+	for _, s := range services {
+		if s.Error == "" {
+			return false
+		}
+		for _, n := range s.Resources {
+			if n > 0 {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // splitSyncErrors sorts what Sync reported into the services that failed, by name,

@@ -121,6 +121,10 @@ func TestJSONStdoutHoldsOnlyJSON(t *testing.T) {
 	// A whole-command failure is an error on stderr and exit 1, in JSON mode too:
 	// half a document, or an error object a program has to know to look for, is worse
 	// than nothing.
+	//
+	// Not covered here: `show <ref>` found locally but gone after the autosync refresh,
+	// which exits 1 through the same exitOn(decorateWithSuggestion(...)) as the misses
+	// below. Reaching it takes a sync, and these tests never call AWS.
 	failureCases := []struct {
 		name   string
 		args   []string

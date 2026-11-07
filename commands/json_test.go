@@ -190,6 +190,55 @@ func TestSyncJSONWithAFailedService(t *testing.T) {
 	}
 }
 
+// sync exits 1 only when it has nothing to show for the run. A partial read is still
+// written to disk, so it is not a failure even when every service reported an error.
+func TestNothingSynced(t *testing.T) {
+	denied := "AccessDenied"
+	cases := []struct {
+		name     string
+		services []syncedService
+		want     bool
+	}{
+		{name: "no service", want: false},
+		{
+			name: "every service failed, nothing read",
+			services: []syncedService{
+				{Name: "access", Resources: map[string]int{"user": 0}, Error: denied},
+				{Name: "infra", Resources: map[string]int{"instance": 0}, Error: denied},
+			},
+			want: true,
+		},
+		{
+			name: "every service errored, one read in part",
+			services: []syncedService{
+				{Name: "access", Resources: map[string]int{"user": 0}, Error: denied},
+				{Name: "infra", Resources: map[string]int{"instance": 2, "loadbalancer": 0}, Error: denied},
+			},
+			want: false,
+		},
+		{
+			name: "one service failed",
+			services: []syncedService{
+				{Name: "access", Resources: map[string]int{"user": 0}, Error: denied},
+				{Name: "infra", Resources: map[string]int{"instance": 0}},
+			},
+			want: false,
+		},
+		{
+			name: "no error",
+			services: []syncedService{
+				{Name: "infra", Resources: map[string]int{"instance": 0}},
+			},
+			want: false,
+		},
+	}
+	for _, c := range cases {
+		if got := nothingSynced(c.services); got != c.want {
+			t.Errorf("%s: got %t, want %t", c.name, got, c.want)
+		}
+	}
+}
+
 func TestFormatCompletionOffersWhatTheCommandTakes(t *testing.T) {
 	listInstances, _, err := RootCmd.Find([]string{"list", "instances"})
 	if err != nil {
