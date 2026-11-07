@@ -88,6 +88,22 @@ const (
 	Distribution string = "distribution"
 	//cloudformation
 	Stack string = "stack"
+	//cloudtrail
+	Trail string = "trail"
+	//efs
+	FileSystem string = "filesystem"
+	//secretsmanager
+	Secret string = "secret"
+	//ssm
+	Parameter string = "parameter"
+	//dynamodb
+	Table string = "table"
+	//eks
+	EksCluster string = "ekscluster"
+	//apigatewayv2
+	Api string = "api"
+	//kms
+	KmsKey string = "kmskey"
 	//container
 	Repository        string = "repository"
 	Registry          string = "registry"

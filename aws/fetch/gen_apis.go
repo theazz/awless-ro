@@ -34,23 +34,31 @@ package awsfetch
 import (
 	"context"
 	"github.com/aws/aws-sdk-go-v2/service/acm"
+	"github.com/aws/aws-sdk-go-v2/service/apigatewayv2"
 	"github.com/aws/aws-sdk-go-v2/service/autoscaling"
 	"github.com/aws/aws-sdk-go-v2/service/cloudformation"
 	"github.com/aws/aws-sdk-go-v2/service/cloudfront"
+	"github.com/aws/aws-sdk-go-v2/service/cloudtrail"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatch"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs"
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/aws/aws-sdk-go-v2/service/ecr"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
+	"github.com/aws/aws-sdk-go-v2/service/efs"
+	"github.com/aws/aws-sdk-go-v2/service/eks"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
+	"github.com/aws/aws-sdk-go-v2/service/kms"
 	"github.com/aws/aws-sdk-go-v2/service/lambda"
 	"github.com/aws/aws-sdk-go-v2/service/rds"
 	"github.com/aws/aws-sdk-go-v2/service/route53"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	"github.com/aws/aws-sdk-go-v2/service/sns"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
+	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
 )
 
@@ -62,6 +70,16 @@ type AcmAPI interface {
 
 type generatedAcmAPI interface {
 	ListCertificates(context.Context, *acm.ListCertificatesInput, ...func(*acm.Options)) (*acm.ListCertificatesOutput, error)
+}
+
+// Apigatewayv2API is every apigatewayv2 operation awless-ro calls.
+type Apigatewayv2API interface {
+	generatedApigatewayv2API
+	manualApigatewayv2API
+}
+
+type generatedApigatewayv2API interface {
+	// no generated fetcher calls apigatewayv2 directly
 }
 
 // AutoscalingAPI is every autoscaling operation awless-ro calls.
@@ -96,6 +114,16 @@ type generatedCloudfrontAPI interface {
 	ListDistributions(context.Context, *cloudfront.ListDistributionsInput, ...func(*cloudfront.Options)) (*cloudfront.ListDistributionsOutput, error)
 }
 
+// CloudtrailAPI is every cloudtrail operation awless-ro calls.
+type CloudtrailAPI interface {
+	generatedCloudtrailAPI
+	manualCloudtrailAPI
+}
+
+type generatedCloudtrailAPI interface {
+	DescribeTrails(context.Context, *cloudtrail.DescribeTrailsInput, ...func(*cloudtrail.Options)) (*cloudtrail.DescribeTrailsOutput, error)
+}
+
 // CloudwatchAPI is every cloudwatch operation awless-ro calls.
 type CloudwatchAPI interface {
 	generatedCloudwatchAPI
@@ -115,6 +143,16 @@ type CloudwatchlogsAPI interface {
 
 type generatedCloudwatchlogsAPI interface {
 	DescribeLogGroups(context.Context, *cloudwatchlogs.DescribeLogGroupsInput, ...func(*cloudwatchlogs.Options)) (*cloudwatchlogs.DescribeLogGroupsOutput, error)
+}
+
+// DynamodbAPI is every dynamodb operation awless-ro calls.
+type DynamodbAPI interface {
+	generatedDynamodbAPI
+	manualDynamodbAPI
+}
+
+type generatedDynamodbAPI interface {
+	// no generated fetcher calls dynamodb directly
 }
 
 // Ec2API is every ec2 operation awless-ro calls.
@@ -161,6 +199,26 @@ type generatedEcsAPI interface {
 	// no generated fetcher calls ecs directly
 }
 
+// EfsAPI is every efs operation awless-ro calls.
+type EfsAPI interface {
+	generatedEfsAPI
+	manualEfsAPI
+}
+
+type generatedEfsAPI interface {
+	DescribeFileSystems(context.Context, *efs.DescribeFileSystemsInput, ...func(*efs.Options)) (*efs.DescribeFileSystemsOutput, error)
+}
+
+// EksAPI is every eks operation awless-ro calls.
+type EksAPI interface {
+	generatedEksAPI
+	manualEksAPI
+}
+
+type generatedEksAPI interface {
+	// no generated fetcher calls eks directly
+}
+
 // ElbAPI is every elasticloadbalancing operation awless-ro calls.
 type ElbAPI interface {
 	generatedElbAPI
@@ -191,6 +249,16 @@ type IamAPI interface {
 type generatedIamAPI interface {
 	ListInstanceProfiles(context.Context, *iam.ListInstanceProfilesInput, ...func(*iam.Options)) (*iam.ListInstanceProfilesOutput, error)
 	ListVirtualMFADevices(context.Context, *iam.ListVirtualMFADevicesInput, ...func(*iam.Options)) (*iam.ListVirtualMFADevicesOutput, error)
+}
+
+// KmsAPI is every kms operation awless-ro calls.
+type KmsAPI interface {
+	generatedKmsAPI
+	manualKmsAPI
+}
+
+type generatedKmsAPI interface {
+	// no generated fetcher calls kms directly
 }
 
 // LambdaAPI is every lambda operation awless-ro calls.
@@ -234,6 +302,16 @@ type generatedS3API interface {
 	// no generated fetcher calls s3 directly
 }
 
+// SecretsmanagerAPI is every secretsmanager operation awless-ro calls.
+type SecretsmanagerAPI interface {
+	generatedSecretsmanagerAPI
+	manualSecretsmanagerAPI
+}
+
+type generatedSecretsmanagerAPI interface {
+	ListSecrets(context.Context, *secretsmanager.ListSecretsInput, ...func(*secretsmanager.Options)) (*secretsmanager.ListSecretsOutput, error)
+}
+
 // SnsAPI is every sns operation awless-ro calls.
 type SnsAPI interface {
 	generatedSnsAPI
@@ -255,6 +333,16 @@ type generatedSqsAPI interface {
 	// no generated fetcher calls sqs directly
 }
 
+// SsmAPI is every ssm operation awless-ro calls.
+type SsmAPI interface {
+	generatedSsmAPI
+	manualSsmAPI
+}
+
+type generatedSsmAPI interface {
+	DescribeParameters(context.Context, *ssm.DescribeParametersInput, ...func(*ssm.Options)) (*ssm.DescribeParametersOutput, error)
+}
+
 // StsAPI is every sts operation awless-ro calls.
 type StsAPI interface {
 	generatedStsAPI
@@ -267,22 +355,30 @@ type generatedStsAPI interface {
 
 var (
 	_ AcmAPI            = (*acm.Client)(nil)
+	_ Apigatewayv2API   = (*apigatewayv2.Client)(nil)
 	_ AutoscalingAPI    = (*autoscaling.Client)(nil)
 	_ CloudformationAPI = (*cloudformation.Client)(nil)
 	_ CloudfrontAPI     = (*cloudfront.Client)(nil)
+	_ CloudtrailAPI     = (*cloudtrail.Client)(nil)
 	_ CloudwatchAPI     = (*cloudwatch.Client)(nil)
 	_ CloudwatchlogsAPI = (*cloudwatchlogs.Client)(nil)
+	_ DynamodbAPI       = (*dynamodb.Client)(nil)
 	_ Ec2API            = (*ec2.Client)(nil)
 	_ EcrAPI            = (*ecr.Client)(nil)
 	_ EcsAPI            = (*ecs.Client)(nil)
+	_ EfsAPI            = (*efs.Client)(nil)
+	_ EksAPI            = (*eks.Client)(nil)
 	_ ElbAPI            = (*elasticloadbalancing.Client)(nil)
 	_ Elbv2API          = (*elasticloadbalancingv2.Client)(nil)
 	_ IamAPI            = (*iam.Client)(nil)
+	_ KmsAPI            = (*kms.Client)(nil)
 	_ LambdaAPI         = (*lambda.Client)(nil)
 	_ RdsAPI            = (*rds.Client)(nil)
 	_ Route53API        = (*route53.Client)(nil)
 	_ S3API             = (*s3.Client)(nil)
+	_ SecretsmanagerAPI = (*secretsmanager.Client)(nil)
 	_ SnsAPI            = (*sns.Client)(nil)
 	_ SqsAPI            = (*sqs.Client)(nil)
+	_ SsmAPI            = (*ssm.Client)(nil)
 	_ StsAPI            = (*sts.Client)(nil)
 )

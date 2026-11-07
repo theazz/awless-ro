@@ -48,6 +48,7 @@ const (
 	AvailabilityZone                  = "cloud:availabilityZone"
 	AvailabilityZones                 = "cloud:availabilityZones"
 	BackupRetentionPeriod             = "cloud:backupRetentionPeriod"
+	BillingMode                       = "cloud:billingMode"
 	Bucket                            = "cloud:bucketName"
 	CallerReference                   = "cloud:callerReference"
 	Capabilities                      = "cloud:capabilities"
@@ -120,17 +121,25 @@ const (
 	InsufficientDataActions           = "cloud:insufficientDataActions"
 	IOPS                              = "cloud:iops"
 	IPType                            = "net:ipType"
+	ItemCount                         = "cloud:itemCount"
 	IPv6Addresses                     = "cloud:ipv6Addresses"
 	IPv6Enabled                       = "cloud:ipv6Enabled"
 	Key                               = "cloud:key"
+	KeyManager                        = "cloud:keyManager"
 	KeyName                           = "cloud:keyName"
 	KeyPair                           = "cloud:keyPair"
+	KeySpec                           = "cloud:keySpec"
+	KeyUsage                          = "cloud:keyUsage"
+	KMSKey                            = "cloud:kmsKey"
+	LastAccessed                      = "cloud:lastAccessed"
+	LastRotated                       = "cloud:lastRotated"
 	LatestRestorableTime              = "cloud:latestRestorableTime"
 	LaunchConfigurationName           = "cloud:launchConfigurationName"
 	Launched                          = "cloud:launched"
 	License                           = "cloud:license"
 	Lifecycle                         = "cloud:lifecycle"
 	LoadBalancer                      = "cloud:loadBalancer"
+	LogFileValidation                 = "cloud:logFileValidation"
 	Location                          = "cloud:location"
 	MACAddress                        = "cloud:macAddress"
 	Main                              = "cloud:main"
@@ -140,9 +149,12 @@ const (
 	MetricName                        = "cloud:metricName"
 	MinSize                           = "cloud:minSize"
 	Modified                          = "cloud:modified"
+	ModifiedBy                        = "cloud:modifiedBy"
 	MonitoringInterval                = "cloud:monitoringInterval"
 	MonitoringRole                    = "cloud:monitoringRole"
+	MountTargetCount                  = "cloud:mountTargetCount"
 	MultiAZ                           = "cloud:multiAZ"
+	MultiRegion                       = "cloud:multiRegion"
 	Name                              = "cloud:name"
 	Namespace                         = "cloud:namemespace"
 	NetworkInterfaces                 = "cloud:networkInterfaces"
@@ -150,6 +162,7 @@ const (
 	Notifications                     = "cloud:notifications"
 	OKActions                         = "cloud:okActions"
 	OptionGroups                      = "cloud:optionGroups"
+	OrganizationTrail                 = "cloud:organizationTrail"
 	Origins                           = "cloud:origins"
 	OutboundRules                     = "net:outboundRules"
 	Outputs                           = "cloud:outputs"
@@ -160,7 +173,9 @@ const (
 	Path                              = "cloud:path"
 	PathPrefix                        = "cloud:pathPrefix"
 	PendingTasksCount                 = "cloud:pendingTasksCount"
+	PerformanceMode                   = "cloud:performanceMode"
 	PlacementGroup                    = "cloud:placementGroup"
+	PlatformVersion                   = "cloud:platformVersion"
 	Port                              = "net:port"
 	Ports                             = "net:ports"
 	PortRange                         = "net:portRange"
@@ -186,6 +201,7 @@ const (
 	Roles                             = "cloud:roles"
 	RootDevice                        = "cloud:rootDevice"
 	RootDeviceType                    = "cloud:rootDeviceType"
+	RotationEnabled                   = "cloud:rotationEnabled"
 	Routes                            = "net:routes"
 	RunningTasksCount                 = "cloud:runningTasksCount"
 	Runtime                           = "cloud:runtime"
@@ -209,6 +225,8 @@ const (
 	Subnets                           = "cloud:subnets"
 	Tags                              = "cloud:tags"
 	TargetGroups                      = "cloud:targetGroups"
+	ThroughputMode                    = "cloud:throughputMode"
+	Tier                              = "cloud:tier"
 	Timeout                           = "cloud:timezone"
 	Timezone                          = "cloud:timeout"
 	TLSVersionRequired                = "cloud:tlsVersionRequired"
@@ -263,6 +281,7 @@ func init() {
 		properties.AvailabilityZone:                  AvailabilityZone,
 		properties.AvailabilityZones:                 AvailabilityZones,
 		properties.BackupRetentionPeriod:             BackupRetentionPeriod,
+		properties.BillingMode:                       BillingMode,
 		properties.Bucket:                            Bucket,
 		properties.CallerReference:                   CallerReference,
 		properties.Capabilities:                      Capabilities,
@@ -335,17 +354,25 @@ func init() {
 		properties.InsufficientDataActions:           InsufficientDataActions,
 		properties.IOPS:                              IOPS,
 		properties.IPType:                            IPType,
+		properties.ItemCount:                         ItemCount,
 		properties.IPv6Addresses:                     IPv6Addresses,
 		properties.IPv6Enabled:                       IPv6Enabled,
 		properties.Key:                               Key,
+		properties.KeyManager:                        KeyManager,
 		properties.KeyName:                           KeyName,
 		properties.KeyPair:                           KeyPair,
+		properties.KeySpec:                           KeySpec,
+		properties.KeyUsage:                          KeyUsage,
+		properties.KMSKey:                            KMSKey,
+		properties.LastAccessed:                      LastAccessed,
+		properties.LastRotated:                       LastRotated,
 		properties.LatestRestorableTime:              LatestRestorableTime,
 		properties.LaunchConfigurationName:           LaunchConfigurationName,
 		properties.Launched:                          Launched,
 		properties.License:                           License,
 		properties.Lifecycle:                         Lifecycle,
 		properties.LoadBalancer:                      LoadBalancer,
+		properties.LogFileValidation:                 LogFileValidation,
 		properties.Location:                          Location,
 		properties.MACAddress:                        MACAddress,
 		properties.Main:                              Main,
@@ -355,9 +382,12 @@ func init() {
 		properties.MetricName:                        MetricName,
 		properties.MinSize:                           MinSize,
 		properties.Modified:                          Modified,
+		properties.ModifiedBy:                        ModifiedBy,
 		properties.MonitoringInterval:                MonitoringInterval,
 		properties.MonitoringRole:                    MonitoringRole,
+		properties.MountTargetCount:                  MountTargetCount,
 		properties.MultiAZ:                           MultiAZ,
+		properties.MultiRegion:                       MultiRegion,
 		properties.Name:                              Name,
 		properties.Namespace:                         Namespace,
 		properties.NetworkInterfaces:                 NetworkInterfaces,
@@ -365,6 +395,7 @@ func init() {
 		properties.Notifications:                     Notifications,
 		properties.OKActions:                         OKActions,
 		properties.OptionGroups:                      OptionGroups,
+		properties.OrganizationTrail:                 OrganizationTrail,
 		properties.Origins:                           Origins,
 		properties.OutboundRules:                     OutboundRules,
 		properties.Outputs:                           Outputs,
@@ -375,7 +406,9 @@ func init() {
 		properties.Path:                              Path,
 		properties.PathPrefix:                        PathPrefix,
 		properties.PendingTasksCount:                 PendingTasksCount,
+		properties.PerformanceMode:                   PerformanceMode,
 		properties.PlacementGroup:                    PlacementGroup,
+		properties.PlatformVersion:                   PlatformVersion,
 		properties.Port:                              Port,
 		properties.Ports:                             Ports,
 		properties.PortRange:                         PortRange,
@@ -401,6 +434,7 @@ func init() {
 		properties.Roles:                             Roles,
 		properties.RootDevice:                        RootDevice,
 		properties.RootDeviceType:                    RootDeviceType,
+		properties.RotationEnabled:                   RotationEnabled,
 		properties.Routes:                            Routes,
 		properties.RunningTasksCount:                 RunningTasksCount,
 		properties.Runtime:                           Runtime,
@@ -424,6 +458,8 @@ func init() {
 		properties.Subnets:                           Subnets,
 		properties.Tags:                              Tags,
 		properties.TargetGroups:                      TargetGroups,
+		properties.ThroughputMode:                    ThroughputMode,
+		properties.Tier:                              Tier,
 		properties.Timeout:                           Timeout,
 		properties.Timezone:                          Timezone,
 		properties.TLSVersionRequired:                TLSVersionRequired,
@@ -478,6 +514,7 @@ var Properties = RDFProperties{
 	AvailabilityZone:                  {ID: AvailabilityZone, RdfType: "rdf:Property", RdfsLabel: "AvailabilityZone", RdfsDefinedBy: "rdfs:Class", RdfsDataType: "xsd:string"},
 	AvailabilityZones:                 {ID: AvailabilityZones, RdfType: "rdf:Property", RdfsLabel: "AvailabilityZones", RdfsDefinedBy: "rdfs:list", RdfsDataType: "rdfs:Class"},
 	BackupRetentionPeriod:             {ID: BackupRetentionPeriod, RdfType: "rdf:Property", RdfsLabel: "BackupRetentionPeriod", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:dateTime"},
+	BillingMode:                       {ID: BillingMode, RdfType: "rdf:Property", RdfsLabel: "BillingMode", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	Bucket:                            {ID: Bucket, RdfType: "rdf:Property", RdfsLabel: "Bucket", RdfsDefinedBy: "rdfs:Class", RdfsDataType: "xsd:string"},
 	CallerReference:                   {ID: CallerReference, RdfType: "rdf:Property", RdfsLabel: "CallerReference", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	Capabilities:                      {ID: Capabilities, RdfType: "rdf:Property", RdfsLabel: "Capabilities", RdfsDefinedBy: "rdfs:list", RdfsDataType: "xsd:string"},
@@ -550,17 +587,25 @@ var Properties = RDFProperties{
 	InsufficientDataActions:           {ID: InsufficientDataActions, RdfType: "rdf:Property", RdfsLabel: "InsufficientDataActions", RdfsDefinedBy: "rdfs:list", RdfsDataType: "xsd:string"},
 	IOPS:                              {ID: IOPS, RdfType: "rdf:Property", RdfsLabel: "IOPS", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:int"},
 	IPType:                            {ID: IPType, RdfType: "rdf:Property", RdfsLabel: "IPType", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	ItemCount:                         {ID: ItemCount, RdfType: "rdf:Property", RdfsLabel: "ItemCount", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:int"},
 	IPv6Addresses:                     {ID: IPv6Addresses, RdfType: "rdf:Property", RdfsLabel: "IPv6Addresses", RdfsDefinedBy: "rdfs:list", RdfsDataType: "xsd:string"},
 	IPv6Enabled:                       {ID: IPv6Enabled, RdfType: "rdf:Property", RdfsLabel: "IPv6Enabled", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:boolean"},
 	Key:                               {ID: Key, RdfType: "rdf:Property", RdfsLabel: "Key", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	KeyManager:                        {ID: KeyManager, RdfType: "rdf:Property", RdfsLabel: "KeyManager", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	KeyName:                           {ID: KeyName, RdfType: "rdf:Property", RdfsLabel: "KeyName", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	KeyPair:                           {ID: KeyPair, RdfType: "rdf:Property", RdfsLabel: "KeyPair", RdfsDefinedBy: "rdfs:Class", RdfsDataType: "xsd:string"},
+	KeySpec:                           {ID: KeySpec, RdfType: "rdf:Property", RdfsLabel: "KeySpec", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	KeyUsage:                          {ID: KeyUsage, RdfType: "rdf:Property", RdfsLabel: "KeyUsage", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	KMSKey:                            {ID: KMSKey, RdfType: "rdf:Property", RdfsLabel: "KMSKey", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	LastAccessed:                      {ID: LastAccessed, RdfType: "rdf:Property", RdfsLabel: "LastAccessed", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:dateTime"},
+	LastRotated:                       {ID: LastRotated, RdfType: "rdf:Property", RdfsLabel: "LastRotated", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:dateTime"},
 	LatestRestorableTime:              {ID: LatestRestorableTime, RdfType: "rdf:Property", RdfsLabel: "LatestRestorableTime", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:dateTime"},
 	LaunchConfigurationName:           {ID: LaunchConfigurationName, RdfType: "rdf:Property", RdfsLabel: "LaunchConfigurationName", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	Launched:                          {ID: Launched, RdfType: "rdf:Property", RdfsLabel: "Launched", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:dateTime"},
 	License:                           {ID: License, RdfType: "rdf:Property", RdfsLabel: "License", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	Lifecycle:                         {ID: Lifecycle, RdfType: "rdf:Property", RdfsLabel: "Lifecycle", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	LoadBalancer:                      {ID: LoadBalancer, RdfType: "rdf:Property", RdfsLabel: "LoadBalancer", RdfsDefinedBy: "rdfs:Class", RdfsDataType: "xsd:string"},
+	LogFileValidation:                 {ID: LogFileValidation, RdfType: "rdf:Property", RdfsLabel: "LogFileValidation", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:boolean"},
 	Location:                          {ID: Location, RdfType: "rdf:Property", RdfsLabel: "Location", RdfsDefinedBy: "rdfs:Class", RdfsDataType: "xsd:string"},
 	MACAddress:                        {ID: MACAddress, RdfType: "rdf:Property", RdfsLabel: "MACAddress", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	Main:                              {ID: Main, RdfType: "rdf:Property", RdfsLabel: "Main", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:boolean"},
@@ -570,9 +615,12 @@ var Properties = RDFProperties{
 	MetricName:                        {ID: MetricName, RdfType: "rdf:Property", RdfsLabel: "MetricName", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	MinSize:                           {ID: MinSize, RdfType: "rdf:Property", RdfsLabel: "MinSize", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:int"},
 	Modified:                          {ID: Modified, RdfType: "rdf:Property", RdfsLabel: "Modified", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:dateTime"},
+	ModifiedBy:                        {ID: ModifiedBy, RdfType: "rdf:Property", RdfsLabel: "ModifiedBy", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	MonitoringInterval:                {ID: MonitoringInterval, RdfType: "rdf:Property", RdfsLabel: "MonitoringInterval", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	MonitoringRole:                    {ID: MonitoringRole, RdfType: "rdf:Property", RdfsLabel: "MonitoringRole", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	MountTargetCount:                  {ID: MountTargetCount, RdfType: "rdf:Property", RdfsLabel: "MountTargetCount", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:int"},
 	MultiAZ:                           {ID: MultiAZ, RdfType: "rdf:Property", RdfsLabel: "MultiAZ", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	MultiRegion:                       {ID: MultiRegion, RdfType: "rdf:Property", RdfsLabel: "MultiRegion", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:boolean"},
 	Name:                              {ID: Name, RdfType: "rdf:Property", RdfsLabel: "Name", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	Namespace:                         {ID: Namespace, RdfType: "rdf:Property", RdfsLabel: "Namespace", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	NetworkInterfaces:                 {ID: NetworkInterfaces, RdfType: "rdf:Property", RdfsLabel: "NetworkInterfaces", RdfsDefinedBy: "rdfs:list", RdfsDataType: "xsd:string"},
@@ -580,6 +628,7 @@ var Properties = RDFProperties{
 	Notifications:                     {ID: Notifications, RdfType: "rdf:Property", RdfsLabel: "Notifications", RdfsDefinedBy: "rdfs:list", RdfsDataType: "rdfs:Class"},
 	OKActions:                         {ID: OKActions, RdfType: "rdf:Property", RdfsLabel: "OKActions", RdfsDefinedBy: "rdfs:list", RdfsDataType: "xsd:string"},
 	OptionGroups:                      {ID: OptionGroups, RdfType: "rdf:Property", RdfsLabel: "OptionGroups", RdfsDefinedBy: "rdfs:list", RdfsDataType: "xsd:string"},
+	OrganizationTrail:                 {ID: OrganizationTrail, RdfType: "rdf:Property", RdfsLabel: "OrganizationTrail", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:boolean"},
 	Origins:                           {ID: Origins, RdfType: "rdf:Property", RdfsLabel: "Origins", RdfsDefinedBy: "rdfs:list", RdfsDataType: "cloud-owl:DistributionOrigin"},
 	OutboundRules:                     {ID: OutboundRules, RdfType: "rdf:Property", RdfsLabel: "OutboundRules", RdfsDefinedBy: "rdfs:list", RdfsDataType: "net-owl:FirewallRule"},
 	Outputs:                           {ID: Outputs, RdfType: "rdf:Property", RdfsLabel: "Outputs", RdfsDefinedBy: "rdfs:list", RdfsDataType: "cloud-owl:KeyValue"},
@@ -590,7 +639,9 @@ var Properties = RDFProperties{
 	Path:                              {ID: Path, RdfType: "rdf:Property", RdfsLabel: "Path", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	PathPrefix:                        {ID: PathPrefix, RdfType: "rdf:Property", RdfsLabel: "PathPrefix", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	PendingTasksCount:                 {ID: PendingTasksCount, RdfType: "rdf:Property", RdfsLabel: "PendingTasksCount", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:int"},
+	PerformanceMode:                   {ID: PerformanceMode, RdfType: "rdf:Property", RdfsLabel: "PerformanceMode", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	PlacementGroup:                    {ID: PlacementGroup, RdfType: "rdf:Property", RdfsLabel: "PlacementGroup", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	PlatformVersion:                   {ID: PlatformVersion, RdfType: "rdf:Property", RdfsLabel: "PlatformVersion", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	Port:                              {ID: Port, RdfType: "rdf:Property", RdfsLabel: "Port", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:int"},
 	Ports:                             {ID: Ports, RdfType: "rdf:Property", RdfsLabel: "Ports", RdfsDefinedBy: "rdfs:list", RdfsDataType: "xsd:string"},
 	PortRange:                         {ID: PortRange, RdfType: "rdfs:subPropertyOf", RdfsLabel: "PortRange", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
@@ -616,6 +667,7 @@ var Properties = RDFProperties{
 	Roles:                             {ID: Roles, RdfType: "rdf:Property", RdfsLabel: "Roles", RdfsDefinedBy: "rdfs:list", RdfsDataType: "rdfs:Class"},
 	RootDevice:                        {ID: RootDevice, RdfType: "rdf:Property", RdfsLabel: "RootDevice", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	RootDeviceType:                    {ID: RootDeviceType, RdfType: "rdf:Property", RdfsLabel: "RootDeviceType", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	RotationEnabled:                   {ID: RotationEnabled, RdfType: "rdf:Property", RdfsLabel: "RotationEnabled", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:boolean"},
 	Routes:                            {ID: Routes, RdfType: "rdf:Property", RdfsLabel: "Routes", RdfsDefinedBy: "rdfs:list", RdfsDataType: "net-owl:Route"},
 	RunningTasksCount:                 {ID: RunningTasksCount, RdfType: "rdf:Property", RdfsLabel: "RunningTasksCount", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:int"},
 	Runtime:                           {ID: Runtime, RdfType: "rdf:Property", RdfsLabel: "Runtime", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
@@ -639,6 +691,8 @@ var Properties = RDFProperties{
 	Subnets:                           {ID: Subnets, RdfType: "rdf:Property", RdfsLabel: "Subnets", RdfsDefinedBy: "rdfs:list", RdfsDataType: "rdfs:Class"},
 	Tags:                              {ID: Tags, RdfType: "rdf:Property", RdfsLabel: "Tags", RdfsDefinedBy: "rdfs:list", RdfsDataType: "xsd:string"},
 	TargetGroups:                      {ID: TargetGroups, RdfType: "rdf:Property", RdfsLabel: "TargetGroups", RdfsDefinedBy: "rdfs:list", RdfsDataType: "xsd:string"},
+	ThroughputMode:                    {ID: ThroughputMode, RdfType: "rdf:Property", RdfsLabel: "ThroughputMode", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
+	Tier:                              {ID: Tier, RdfType: "rdf:Property", RdfsLabel: "Tier", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	Timeout:                           {ID: Timeout, RdfType: "rdf:Property", RdfsLabel: "Timeout", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:int"},
 	Timezone:                          {ID: Timezone, RdfType: "rdf:Property", RdfsLabel: "Timezone", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},
 	TLSVersionRequired:                {ID: TLSVersionRequired, RdfType: "rdf:Property", RdfsLabel: "TLSVersionRequired", RdfsDefinedBy: "rdfs:Literal", RdfsDataType: "xsd:string"},

@@ -44,6 +44,8 @@ import (
 	cloudformationtypes "github.com/aws/aws-sdk-go-v2/service/cloudformation/types"
 	"github.com/aws/aws-sdk-go-v2/service/cloudfront"
 	cloudfronttypes "github.com/aws/aws-sdk-go-v2/service/cloudfront/types"
+	"github.com/aws/aws-sdk-go-v2/service/cloudtrail"
+	cloudtrailtypes "github.com/aws/aws-sdk-go-v2/service/cloudtrail/types"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatch"
 	cloudwatchtypes "github.com/aws/aws-sdk-go-v2/service/cloudwatch/types"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs"
@@ -52,6 +54,8 @@ import (
 	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/aws/aws-sdk-go-v2/service/ecr"
 	ecrtypes "github.com/aws/aws-sdk-go-v2/service/ecr/types"
+	"github.com/aws/aws-sdk-go-v2/service/efs"
+	efstypes "github.com/aws/aws-sdk-go-v2/service/efs/types"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing"
 	elbtypes "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing/types"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
@@ -64,8 +68,12 @@ import (
 	rdstypes "github.com/aws/aws-sdk-go-v2/service/rds/types"
 	"github.com/aws/aws-sdk-go-v2/service/route53"
 	route53types "github.com/aws/aws-sdk-go-v2/service/route53/types"
+	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
+	secretsmanagertypes "github.com/aws/aws-sdk-go-v2/service/secretsmanager/types"
 	"github.com/aws/aws-sdk-go-v2/service/sns"
 	snstypes "github.com/aws/aws-sdk-go-v2/service/sns/types"
+	"github.com/aws/aws-sdk-go-v2/service/ssm"
+	ssmtypes "github.com/aws/aws-sdk-go-v2/service/ssm/types"
 
 	"github.com/theazz/awless-ro/aws/fetch"
 	"github.com/theazz/awless-ro/cloud"
@@ -96,6 +104,28 @@ func (m *mockAcm) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
 
 func (m *mockAcm) ListCertificates(_ context.Context, _ *acm.ListCertificatesInput, _ ...func(*acm.Options)) (*acm.ListCertificatesOutput, error) {
 	return &acm.ListCertificatesOutput{CertificateSummaryList: m.certificatesummarys}, nil
+}
+
+type mockApigatewayv2 struct {
+	awsfetch.Apigatewayv2API
+	manualApigatewayv2Mock
+}
+
+// cloud.Service, so that a mock can stand in for a whole service in the
+// registry. The graph-building tests drive the fetchers directly, so these are
+// inert on purpose.
+func (m *mockApigatewayv2) Name() string            { return "" }
+func (m *mockApigatewayv2) Region() string          { return "" }
+func (m *mockApigatewayv2) Profile() string         { return "" }
+func (m *mockApigatewayv2) ResourceTypes() []string { return []string{} }
+func (m *mockApigatewayv2) IsSyncDisabled() bool    { return false }
+
+func (m *mockApigatewayv2) Fetch(context.Context) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockApigatewayv2) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
+	return nil, nil
 }
 
 type mockAutoscaling struct {
@@ -189,6 +219,33 @@ func (m *mockCloudfront) ListDistributions(_ context.Context, _ *cloudfront.List
 	return &cloudfront.ListDistributionsOutput{DistributionList: &cloudfronttypes.DistributionList{Items: m.distributionsummarys}}, nil
 }
 
+type mockCloudtrail struct {
+	awsfetch.CloudtrailAPI
+	manualCloudtrailMock
+	trails []cloudtrailtypes.Trail
+}
+
+// cloud.Service, so that a mock can stand in for a whole service in the
+// registry. The graph-building tests drive the fetchers directly, so these are
+// inert on purpose.
+func (m *mockCloudtrail) Name() string            { return "" }
+func (m *mockCloudtrail) Region() string          { return "" }
+func (m *mockCloudtrail) Profile() string         { return "" }
+func (m *mockCloudtrail) ResourceTypes() []string { return []string{} }
+func (m *mockCloudtrail) IsSyncDisabled() bool    { return false }
+
+func (m *mockCloudtrail) Fetch(context.Context) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockCloudtrail) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockCloudtrail) DescribeTrails(_ context.Context, _ *cloudtrail.DescribeTrailsInput, _ ...func(*cloudtrail.Options)) (*cloudtrail.DescribeTrailsOutput, error) {
+	return &cloudtrail.DescribeTrailsOutput{TrailList: m.trails}, nil
+}
+
 type mockCloudwatch struct {
 	awsfetch.CloudwatchAPI
 	manualCloudwatchMock
@@ -246,6 +303,28 @@ func (m *mockCloudwatchlogs) FetchByType(context.Context, string) (cloud.GraphAP
 
 func (m *mockCloudwatchlogs) DescribeLogGroups(_ context.Context, _ *cloudwatchlogs.DescribeLogGroupsInput, _ ...func(*cloudwatchlogs.Options)) (*cloudwatchlogs.DescribeLogGroupsOutput, error) {
 	return &cloudwatchlogs.DescribeLogGroupsOutput{LogGroups: m.loggroups}, nil
+}
+
+type mockDynamodb struct {
+	awsfetch.DynamodbAPI
+	manualDynamodbMock
+}
+
+// cloud.Service, so that a mock can stand in for a whole service in the
+// registry. The graph-building tests drive the fetchers directly, so these are
+// inert on purpose.
+func (m *mockDynamodb) Name() string            { return "" }
+func (m *mockDynamodb) Region() string          { return "" }
+func (m *mockDynamodb) Profile() string         { return "" }
+func (m *mockDynamodb) ResourceTypes() []string { return []string{} }
+func (m *mockDynamodb) IsSyncDisabled() bool    { return false }
+
+func (m *mockDynamodb) Fetch(context.Context) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockDynamodb) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
+	return nil, nil
 }
 
 type mockEc2 struct {
@@ -394,6 +473,55 @@ func (m *mockEcs) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
 	return nil, nil
 }
 
+type mockEfs struct {
+	awsfetch.EfsAPI
+	manualEfsMock
+	filesystemdescriptions []efstypes.FileSystemDescription
+}
+
+// cloud.Service, so that a mock can stand in for a whole service in the
+// registry. The graph-building tests drive the fetchers directly, so these are
+// inert on purpose.
+func (m *mockEfs) Name() string            { return "" }
+func (m *mockEfs) Region() string          { return "" }
+func (m *mockEfs) Profile() string         { return "" }
+func (m *mockEfs) ResourceTypes() []string { return []string{} }
+func (m *mockEfs) IsSyncDisabled() bool    { return false }
+
+func (m *mockEfs) Fetch(context.Context) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockEfs) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockEfs) DescribeFileSystems(_ context.Context, _ *efs.DescribeFileSystemsInput, _ ...func(*efs.Options)) (*efs.DescribeFileSystemsOutput, error) {
+	return &efs.DescribeFileSystemsOutput{FileSystems: m.filesystemdescriptions}, nil
+}
+
+type mockEks struct {
+	awsfetch.EksAPI
+	manualEksMock
+}
+
+// cloud.Service, so that a mock can stand in for a whole service in the
+// registry. The graph-building tests drive the fetchers directly, so these are
+// inert on purpose.
+func (m *mockEks) Name() string            { return "" }
+func (m *mockEks) Region() string          { return "" }
+func (m *mockEks) Profile() string         { return "" }
+func (m *mockEks) ResourceTypes() []string { return []string{} }
+func (m *mockEks) IsSyncDisabled() bool    { return false }
+
+func (m *mockEks) Fetch(context.Context) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockEks) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
 type mockElb struct {
 	awsfetch.ElbAPI
 	manualElbMock
@@ -483,6 +611,28 @@ func (m *mockIam) ListInstanceProfiles(_ context.Context, _ *iam.ListInstancePro
 
 func (m *mockIam) ListVirtualMFADevices(_ context.Context, _ *iam.ListVirtualMFADevicesInput, _ ...func(*iam.Options)) (*iam.ListVirtualMFADevicesOutput, error) {
 	return &iam.ListVirtualMFADevicesOutput{VirtualMFADevices: m.virtualmfadevices}, nil
+}
+
+type mockKms struct {
+	awsfetch.KmsAPI
+	manualKmsMock
+}
+
+// cloud.Service, so that a mock can stand in for a whole service in the
+// registry. The graph-building tests drive the fetchers directly, so these are
+// inert on purpose.
+func (m *mockKms) Name() string            { return "" }
+func (m *mockKms) Region() string          { return "" }
+func (m *mockKms) Profile() string         { return "" }
+func (m *mockKms) ResourceTypes() []string { return []string{} }
+func (m *mockKms) IsSyncDisabled() bool    { return false }
+
+func (m *mockKms) Fetch(context.Context) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockKms) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
+	return nil, nil
 }
 
 type mockLambda struct {
@@ -593,6 +743,33 @@ func (m *mockS3) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
 	return nil, nil
 }
 
+type mockSecretsmanager struct {
+	awsfetch.SecretsmanagerAPI
+	manualSecretsmanagerMock
+	secretlistentrys []secretsmanagertypes.SecretListEntry
+}
+
+// cloud.Service, so that a mock can stand in for a whole service in the
+// registry. The graph-building tests drive the fetchers directly, so these are
+// inert on purpose.
+func (m *mockSecretsmanager) Name() string            { return "" }
+func (m *mockSecretsmanager) Region() string          { return "" }
+func (m *mockSecretsmanager) Profile() string         { return "" }
+func (m *mockSecretsmanager) ResourceTypes() []string { return []string{} }
+func (m *mockSecretsmanager) IsSyncDisabled() bool    { return false }
+
+func (m *mockSecretsmanager) Fetch(context.Context) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockSecretsmanager) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockSecretsmanager) ListSecrets(_ context.Context, _ *secretsmanager.ListSecretsInput, _ ...func(*secretsmanager.Options)) (*secretsmanager.ListSecretsOutput, error) {
+	return &secretsmanager.ListSecretsOutput{SecretList: m.secretlistentrys}, nil
+}
+
 type mockSns struct {
 	awsfetch.SnsAPI
 	manualSnsMock
@@ -645,6 +822,33 @@ func (m *mockSqs) Fetch(context.Context) (cloud.GraphAPI, error) {
 
 func (m *mockSqs) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
 	return nil, nil
+}
+
+type mockSsm struct {
+	awsfetch.SsmAPI
+	manualSsmMock
+	parametermetadatas []ssmtypes.ParameterMetadata
+}
+
+// cloud.Service, so that a mock can stand in for a whole service in the
+// registry. The graph-building tests drive the fetchers directly, so these are
+// inert on purpose.
+func (m *mockSsm) Name() string            { return "" }
+func (m *mockSsm) Region() string          { return "" }
+func (m *mockSsm) Profile() string         { return "" }
+func (m *mockSsm) ResourceTypes() []string { return []string{} }
+func (m *mockSsm) IsSyncDisabled() bool    { return false }
+
+func (m *mockSsm) Fetch(context.Context) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockSsm) FetchByType(context.Context, string) (cloud.GraphAPI, error) {
+	return nil, nil
+}
+
+func (m *mockSsm) DescribeParameters(_ context.Context, _ *ssm.DescribeParametersInput, _ ...func(*ssm.Options)) (*ssm.DescribeParametersOutput, error) {
+	return &ssm.DescribeParametersOutput{Parameters: m.parametermetadatas}, nil
 }
 
 type mockSts struct {

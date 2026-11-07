@@ -320,4 +320,60 @@ var FetchersDefs = []FetchersDef{
 			{Api: "cloudformation", ResourceType: cloud.Stack, AWSType: "cloudformationtypes.Stack", ApiMethod: "DescribeStacks", OutputsExtractor: "Stacks", Paginated: true},
 		},
 	},
+	{
+		Name: "cloudtrail",
+		Api:  []string{"cloudtrail"},
+		Fetchers: []Fetcher{
+			{Api: "cloudtrail", ResourceType: cloud.Trail, AWSType: "cloudtrailtypes.Trail", ApiMethod: "DescribeTrails", InputFields: `IncludeShadowTrails: new(false)`, OutputsExtractor: "TrailList"},
+		},
+	},
+	{
+		Name: "efs",
+		Api:  []string{"efs"},
+		Fetchers: []Fetcher{
+			{Api: "efs", ResourceType: cloud.FileSystem, AWSType: "efstypes.FileSystemDescription", ApiMethod: "DescribeFileSystems", OutputsExtractor: "FileSystems", Paginated: true},
+		},
+	},
+	{
+		Name: "secretsmanager",
+		Api:  []string{"secretsmanager"},
+		Fetchers: []Fetcher{
+			{Api: "secretsmanager", ResourceType: cloud.Secret, AWSType: "secretsmanagertypes.SecretListEntry", ApiMethod: "ListSecrets", OutputsExtractor: "SecretList", Paginated: true},
+		},
+	},
+	{
+		Name: "ssm",
+		Api:  []string{"ssm"},
+		Fetchers: []Fetcher{
+			{Api: "ssm", ResourceType: cloud.Parameter, AWSType: "ssmtypes.ParameterMetadata", ApiMethod: "DescribeParameters", InputFields: `MaxResults: new(int32(50))`, OutputsExtractor: "Parameters", Paginated: true},
+		},
+	},
+	{
+		Name: "dynamodb",
+		Api:  []string{"dynamodb"},
+		Fetchers: []Fetcher{
+			{Api: "dynamodb", ResourceType: cloud.Table, AWSType: "dynamodbtypes.TableDescription", ManualFetcher: true},
+		},
+	},
+	{
+		Name: "eks",
+		Api:  []string{"eks"},
+		Fetchers: []Fetcher{
+			{Api: "eks", ResourceType: cloud.EksCluster, AWSType: "ekstypes.Cluster", ManualFetcher: true},
+		},
+	},
+	{
+		Name: "apigatewayv2",
+		Api:  []string{"apigatewayv2"},
+		Fetchers: []Fetcher{
+			{Api: "apigatewayv2", ResourceType: cloud.Api, AWSType: "apigatewayv2types.Api", ManualFetcher: true},
+		},
+	},
+	{
+		Name: "kms",
+		Api:  []string{"kms"},
+		Fetchers: []Fetcher{
+			{Api: "kms", ResourceType: cloud.KmsKey, AWSType: "kmstypes.KeyMetadata", ManualFetcher: true},
+		},
+	},
 }

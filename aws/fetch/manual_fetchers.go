@@ -10,12 +10,20 @@ import (
 	"time"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/apigatewayv2"
+	apigatewayv2types "github.com/aws/aws-sdk-go-v2/service/apigatewayv2/types"
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
+	dynamodbtypes "github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	ecstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
+	"github.com/aws/aws-sdk-go-v2/service/eks"
+	ekstypes "github.com/aws/aws-sdk-go-v2/service/eks/types"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	elbv2types "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2/types"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	iamtypes "github.com/aws/aws-sdk-go-v2/service/iam/types"
+	"github.com/aws/aws-sdk-go-v2/service/kms"
+	kmstypes "github.com/aws/aws-sdk-go-v2/service/kms/types"
 	"github.com/aws/aws-sdk-go-v2/service/route53"
 	route53types "github.com/aws/aws-sdk-go-v2/service/route53/types"
 	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
@@ -594,6 +602,7 @@ func addManualAccessFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
 		// stop on a hasError flag that the per-user goroutines wrote and the paging
 		// loop read without synchronisation.
 		var mu sync.Mutex
+		var denied deniedItems
 		err := forEachParallel(ctx, users, func(ctx context.Context, u iamtypes.User) error {
 			userRes, err := awsconv.InitResource(u)
 			if err != nil {
@@ -602,6 +611,12 @@ func addManualAccessFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
 			keys := iam.NewListAccessKeysPaginator(conf.APIs.Iam, &iam.ListAccessKeysInput{UserName: u.UserName})
 			for keys.HasMorePages() {
 				out, err := keys.NextPage(ctx)
+				// A policy scoped to some users can deny ListAccessKeys on the rest
+				// to a role that may list them all; those users show no keys.
+				if IsAccessDenied(err) {
+					denied.add(awssdk.ToString(u.UserName))
+					return nil
+				}
 				if err != nil {
 					return err
 				}
@@ -619,6 +634,7 @@ func addManualAccessFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
 			}
 			return nil
 		})
+		denied.warn(conf.Log, err, "iam", "ListAccessKeys", "user", "whose keys are left out")
 		return resources, objects, err
 	}
 }
@@ -708,6 +724,7 @@ func addManualMessagingFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
 		}
 
 		var mu sync.Mutex
+		var denied deniedItems
 		err := forEachParallel(ctx, queueUrls, func(ctx context.Context, url string) error {
 			res := graph.InitResource(cloud.Queue, url)
 			res.Properties()[properties.ID] = url
@@ -722,6 +739,17 @@ func addManualMessagingFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
 			if errors.As(err, &notExist) || errors.As(err, &deleted) {
 				mu.Lock()
 				objects = append(objects, url)
+				mu.Unlock()
+				return nil
+			}
+			// A policy scoped to some queues can deny GetQueueAttributes on the
+			// rest to a role that may list them all; those queues keep the URL
+			// ListQueues returned.
+			if IsAccessDenied(err) {
+				denied.add(url)
+				mu.Lock()
+				objects = append(objects, url)
+				resources = append(resources, res)
 				mu.Unlock()
 				return nil
 			}
@@ -768,6 +796,7 @@ func addManualMessagingFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
 			mu.Unlock()
 			return nil
 		})
+		denied.warn(conf.Log, err, "sqs", "GetQueueAttributes", "queue", "listed by URL only")
 		return resources, objects, err
 	}
 }
@@ -854,4 +883,239 @@ func addManualMonitoringFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
 func addManualCdnFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
 }
 func addManualCloudformationFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
+}
+func addManualCloudtrailFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
+}
+func addManualEfsFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
+}
+func addManualSecretsmanagerFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
+}
+func addManualSsmFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
+}
+func addManualDynamodbFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
+	funcs["table"] = func(ctx context.Context, cache fetch.Cache) ([]*graph.Resource, interface{}, error) {
+		var resources []*graph.Resource
+		var objects []dynamodbtypes.TableDescription
+
+		if !conf.getBoolDefaultTrue("aws.dynamodb.table.sync") && !getBoolFromContext(ctx, "force") {
+			conf.Log.Verbose("sync: *disabled* for resource dynamodb[table]")
+			return resources, objects, nil
+		}
+
+		var names []string
+		paginator := dynamodb.NewListTablesPaginator(conf.APIs.Dynamodb, &dynamodb.ListTablesInput{})
+		for paginator.HasMorePages() {
+			out, err := paginator.NextPage(ctx)
+			if err != nil {
+				return resources, objects, err
+			}
+			names = append(names, out.TableNames...)
+		}
+
+		var mu sync.Mutex
+		var denied deniedItems
+		err := forEachParallel(ctx, names, func(ctx context.Context, name string) error {
+			out, err := conf.APIs.Dynamodb.DescribeTable(ctx, &dynamodb.DescribeTableInput{TableName: awssdk.String(name)})
+			// A table can be deleted between listing and describing it; that is
+			// not a sync failure.
+			var notFound *dynamodbtypes.ResourceNotFoundException
+			if errors.As(err, &notFound) {
+				return nil
+			}
+			// A policy scoped to some tables can deny DescribeTable on the rest to
+			// a role that may list them all. ListTables returns names only and a
+			// table is identified by its ARN, so a denied table is left out.
+			if IsAccessDenied(err) {
+				denied.add(name)
+				return nil
+			}
+			if err != nil {
+				return fmt.Errorf("describe table %s: %w", name, err)
+			}
+			if out.Table == nil {
+				return nil
+			}
+			res, err := awsconv.NewResource(*out.Table)
+			if err != nil {
+				return err
+			}
+			mu.Lock()
+			objects = append(objects, *out.Table)
+			resources = append(resources, res)
+			mu.Unlock()
+			return nil
+		})
+		denied.warn(conf.Log, err, "dynamodb", "DescribeTable", "table", "left out")
+		return resources, objects, err
+	}
+}
+func addManualEksFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
+	funcs["ekscluster"] = func(ctx context.Context, cache fetch.Cache) ([]*graph.Resource, interface{}, error) {
+		var resources []*graph.Resource
+		var objects []ekstypes.Cluster
+
+		if !conf.getBoolDefaultTrue("aws.eks.ekscluster.sync") && !getBoolFromContext(ctx, "force") {
+			conf.Log.Verbose("sync: *disabled* for resource eks[ekscluster]")
+			return resources, objects, nil
+		}
+
+		var names []string
+		clusters := eks.NewListClustersPaginator(conf.APIs.Eks, &eks.ListClustersInput{})
+		for clusters.HasMorePages() {
+			out, err := clusters.NextPage(ctx)
+			if err != nil {
+				return resources, objects, err
+			}
+			names = append(names, out.Clusters...)
+		}
+
+		var mu sync.Mutex
+		err := forEachParallel(ctx, names, func(ctx context.Context, name string) error {
+			out, err := conf.APIs.Eks.DescribeCluster(ctx, &eks.DescribeClusterInput{Name: awssdk.String(name)})
+			// A cluster can be deleted between listing and describing it; that
+			// is not a sync failure.
+			var notFound *ekstypes.ResourceNotFoundException
+			if errors.As(err, &notFound) {
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			if out.Cluster == nil {
+				return nil
+			}
+			res, err := awsconv.NewResource(*out.Cluster)
+			if err != nil {
+				return err
+			}
+			mu.Lock()
+			objects = append(objects, *out.Cluster)
+			resources = append(resources, res)
+			mu.Unlock()
+			return nil
+		})
+		return resources, objects, err
+	}
+}
+
+func addManualApigatewayv2FetchFuncs(conf *Config, funcs map[string]fetch.Func) {
+	funcs["api"] = func(ctx context.Context, cache fetch.Cache) ([]*graph.Resource, interface{}, error) {
+		var objects []apigatewayv2types.Api
+		var resources []*graph.Resource
+
+		if !conf.getBoolDefaultTrue("aws.apigatewayv2.api.sync") && !getBoolFromContext(ctx, "force") {
+			conf.Log.Verbose("sync: *disabled* for resource apigatewayv2[api]")
+			return resources, objects, nil
+		}
+
+		// GetApis pages with NextToken but the SDK has no paginator for it, so the
+		// loop stops on a repeated token the way generated paginators do.
+		input := &apigatewayv2.GetApisInput{}
+		for {
+			out, err := conf.APIs.Apigatewayv2.GetApis(ctx, input)
+			if err != nil {
+				return resources, objects, err
+			}
+
+			for _, api := range out.Items {
+				objects = append(objects, api)
+				res, err := awsconv.NewResource(api)
+				if err != nil {
+					return resources, objects, err
+				}
+				resources = append(resources, res)
+			}
+
+			next := awssdk.ToString(out.NextToken)
+			if next == "" || next == awssdk.ToString(input.NextToken) {
+				break
+			}
+			input.NextToken = out.NextToken
+		}
+
+		return resources, objects, nil
+	}
+}
+
+func addManualKmsFetchFuncs(conf *Config, funcs map[string]fetch.Func) {
+	funcs["kmskey"] = func(ctx context.Context, cache fetch.Cache) ([]*graph.Resource, interface{}, error) {
+		var resources []*graph.Resource
+		var objects []kmstypes.KeyMetadata
+
+		if !conf.getBoolDefaultTrue("aws.kms.kmskey.sync") && !getBoolFromContext(ctx, "force") {
+			conf.Log.Verbose("sync: *disabled* for resource kms[kmskey]")
+			return resources, objects, nil
+		}
+
+		var keys []kmstypes.KeyListEntry
+		keysPaginator := kms.NewListKeysPaginator(conf.APIs.Kms, &kms.ListKeysInput{})
+		for keysPaginator.HasMorePages() {
+			out, err := keysPaginator.NextPage(ctx)
+			if err != nil {
+				return resources, objects, err
+			}
+			keys = append(keys, out.Keys...)
+		}
+
+		// A key can have several aliases; the alphabetically first one names it, so
+		// the name does not change between syncs. Aliases AWS reserves for managed
+		// keys not created yet have no target.
+		aliases := make(map[string]string)
+		aliasesPaginator := kms.NewListAliasesPaginator(conf.APIs.Kms, &kms.ListAliasesInput{})
+		for aliasesPaginator.HasMorePages() {
+			out, err := aliasesPaginator.NextPage(ctx)
+			if err != nil {
+				return resources, objects, err
+			}
+			for _, a := range out.Aliases {
+				id, name := awssdk.ToString(a.TargetKeyId), awssdk.ToString(a.AliasName)
+				if id == "" {
+					continue
+				}
+				if cur, ok := aliases[id]; !ok || name < cur {
+					aliases[id] = name
+				}
+			}
+		}
+
+		// ListKeys returns ids only: one DescribeKey per key.
+		var mu sync.Mutex
+		var denied deniedItems
+		err := forEachParallel(ctx, keys, func(ctx context.Context, k kmstypes.KeyListEntry) error {
+			out, err := conf.APIs.Kms.DescribeKey(ctx, &kms.DescribeKeyInput{KeyId: k.KeyId})
+			var meta kmstypes.KeyMetadata
+			// A key can finish deleting between listing and describing it; that
+			// is not a sync failure. A key policy can deny DescribeKey on a single
+			// key to a role that may list them all; that key keeps what ListKeys
+			// returned.
+			var notFound *kmstypes.NotFoundException
+			switch {
+			case errors.As(err, &notFound):
+				return nil
+			case IsAccessDenied(err):
+				denied.add(awssdk.ToString(k.KeyId))
+				meta = kmstypes.KeyMetadata{KeyId: k.KeyId, Arn: k.KeyArn}
+			case err != nil:
+				return err
+			case out.KeyMetadata == nil:
+				return nil
+			default:
+				meta = *out.KeyMetadata
+			}
+			res, err := awsconv.NewResource(meta)
+			if err != nil {
+				return err
+			}
+			if alias, ok := aliases[awssdk.ToString(k.KeyId)]; ok {
+				res.Properties()[properties.Name] = alias
+			}
+			mu.Lock()
+			objects = append(objects, meta)
+			resources = append(resources, res)
+			mu.Unlock()
+			return nil
+		})
+		denied.warn(conf.Log, err, "kms", "DescribeKey", "key", "listed with id, ARN and alias only")
+		return resources, objects, err
+	}
 }

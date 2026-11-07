@@ -9,6 +9,7 @@
   `search images --latest-id`. `--format` is now a global flag; `list --format` is
   unchanged. See [JSON output](README.md#json-output). (OpenSystemsLab/awless-ro#1)
 - `list --ids --format json` prints an array of ids (per type for a service).
+- `list --filter` accepts any property a resource carries, not only the printed columns. (#90)
 
 ### Changed
 
@@ -18,6 +19,7 @@
   order in every format, instead of a different one on each read of the local graph.
 - The MFA code prompt, the first-run region prompt and `config set`'s value prompt
   are written to stderr.
+- `list kmskeys` warns once, naming the keys whose `DescribeKey` was denied. (#92)
 
 ### Fixed
 
@@ -32,6 +34,39 @@
 - `list <service> --format json` lists each type's resources in id order.
 - A property holding a float that is not a number no longer fails the whole JSON
   output; it is `null`.
+- `list queues` and `list tables` no longer fail the whole service when a per-item call is denied.
+  Denied queues are listed by URL and denied tables are left out, with one warning naming them. (#87)
+- `list accesskeys` and `sync` no longer fail when `ListAccessKeys` is denied for some users.
+  Their keys are left out, with one warning naming them. (#92)
+- `show` says when a missing resource may be absent because its service's `aws.<service>.sync`
+  is off, and how to turn it on. (#89)
+
+## v0.6.0
+
+### Added
+
+- `list apis`: API Gateway v2 HTTP and WebSocket APIs. (#76, thanks @babyhuey)
+- `list trails`: CloudTrail trails, each in its home region only. (#65, thanks @babyhuey)
+- `list tables`: DynamoDB tables. (#71, thanks @babyhuey)
+- `list filesystems`: EFS file systems. (#70, thanks @babyhuey)
+- `list filesystems` shows the mount target count; `--columns zone` shows the zone of a
+  One Zone file system. (#84, thanks @babyhuey)
+- `list eksclusters`: EKS clusters. (#72, thanks @babyhuey)
+- `list kmskeys`: KMS keys, off by default in `sync` (`aws.kms.sync`). (#73, thanks @babyhuey)
+- `list secrets`: Secrets Manager secrets, metadata only, off by default in `sync`
+  (`aws.secretsmanager.sync`). (#74, thanks @babyhuey)
+- `list parameters`: SSM Parameter Store parameters, metadata only, off by default in
+  `sync` (`aws.ssm.sync`). (#75, thanks @babyhuey)
+
+### Changed
+
+- `list loggroups` shows retention `never` instead of an empty cell for a group that keeps
+  its events forever; JSON is unchanged. (#83, thanks @babyhuey)
+
+### Fixed
+
+- A `*.sync` setting missing from the config (e.g. after `config unset`) takes its
+  documented default instead of on. (#79, thanks @babyhuey)
 
 ## v0.5.0
 
