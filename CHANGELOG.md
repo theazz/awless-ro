@@ -2,11 +2,14 @@
 
 ## Unreleased
 
-**Breaking:** `sync` exits 1 when no service could be read, and `show` exits 1 when the
-resource is gone after the refresh; scripts that expected 0 there must handle 1. (#NN, thanks @alfaha)
+**Breaking:** `sync` exits 1 when every service failed and nothing was synced, as with
+expired credentials; scripts that expected 0 there must handle 1. (#NN, thanks @alfaha)
 
-**Breaking:** `list --ids --format json` prints a JSON array instead of one id per line;
-drop `--format json` to keep the lines. (#NN, thanks @alfaha)
+**Breaking:** `show` exits 1 when the resource is gone after the refresh; scripts that
+expected 0 there must handle 1. (#NN, thanks @alfaha)
+
+**Breaking:** `list --ids --format json` prints a JSON array instead of one id per line
+(an object of arrays for a service); drop `--format json` to keep the lines. (#NN, thanks @alfaha)
 
 **Breaking:** JSON output withholds `UserData`, as the table does; get it with
 `show <id> --values-for UserData`. (#NN)

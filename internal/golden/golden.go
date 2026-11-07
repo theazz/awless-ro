@@ -3,9 +3,10 @@
 // The comparison is byte for byte on purpose: the JSON output is read by programs, so
 // key order, indentation and number formatting are part of what is pinned, not only
 // the values. Regenerate the files after an intended change by running the tests of
-// the packages that use them with -update (only those packages define the flag):
+// the packages that use them with -update. Only those packages define the flag, so
+// `go test ./... -update` fails on the others:
 //
-//	go test ./commands/ ./console/ -update
+//	go test ./commands/ ./console/ ./inspect/inspectors/ ./aws/tailers/ -update
 //
 // and read the diff before committing it.
 package golden

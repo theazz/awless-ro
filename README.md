@@ -470,7 +470,7 @@ such as `whoami --format csv`, refuses before doing anything; `list` alone also 
 | `tail` | one object per event, one per line (newline-delimited JSON), oldest first, so `--follow` streams |
 | `config` | an object of every key and its value; `--keys` an array; `get`, `set`, `unset` give `{"key", "value"}` |
 | `switch` | `{"profile", "region"}` |
-| `sync` | `{"profile", "region", "services", "errors"}`: per service the count of each resource type, the types left off, and an `"error"` when it could not be read in full; exits 1 when nothing could be synced |
+| `sync` | `{"profile", "region", "services", "errors"}`: per service the count of each resource type, the types left off, and an `"error"` when it could not be read in full; exits 1 when every service failed and nothing was synced |
 | `version` | `{"version", "commit", "buildDate", "os", "arch", "buildFor"}`, the build fields only when set |
 | `search images` | an array of images, as without `--format` (it has always printed JSON); `--latest-id` gives `{"id"}` |
 

@@ -53,7 +53,7 @@ func init() {
 	RootCmd.PersistentFlags().StringVarP(&awsProfileGlobalFlag, "aws-profile", "p", "", "Override AWS profile temporarily for the current command")
 	RootCmd.PersistentFlags().StringVar(&awsColorGlobalFlag, "color", "auto", "Force enabling/disabling colors in display (auto, never, always)")
 	// Global rather than list's own, so that every command answers in JSON when asked
-	// to. list takes all five formats; the others print text or JSON (formatHook).
+	// to. list takes all five formats; the others print text or JSON (checkFormat).
 	RootCmd.PersistentFlags().StringVar(&formatGlobalFlag, "format", "table", "Output format: table, json; list also takes csv, tsv, porcelain")
 	RootCmd.PersistentFlags().BoolVar(&networkMonitorFlag, "network-monitor", false, "Debug requests with network monitor")
 	RootCmd.PersistentFlags().MarkHidden("network-monitor")
