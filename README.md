@@ -329,7 +329,8 @@ days` the table shows.
 
 `--tag`, `--tag-key` and `--tag-value` match tags. `--columns` reaches any property a
 resource carries, not only the default columns. `--format` covers `table`, `csv`, `tsv`,
-`json` and `porcelain`; `--ids` prints one id per line and nothing else, for scripts.
+`json` and `porcelain`; `--ids` prints one id per line and nothing else, for scripts,
+or a JSON array of ids with `--format json`.
 `-r` and `-p` override the region and profile for one command.
 
 Tables fit the terminal: long values wrap only as much as the width requires, and
@@ -479,6 +480,9 @@ as text. Related resources are references, `{"id", "type", "name"}`; ask `show` 
 any of them. A command with no results prints `[]` or `{}`, never `null` (inside a
 firewall rule or a route, an absent list is still `null`, as it has been since
 v0.3.0), and the same graph prints the same bytes on every run.
+
+`UserData` (a launch configuration's bootstrap script) is withheld as in the table,
+and `show <id> --values-for UserData` prints it.
 
 ```sh
 awless-ro list instances --format json | jq -r '.[] | select(.State == "running") | .ID'

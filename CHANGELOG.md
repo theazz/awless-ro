@@ -2,38 +2,35 @@
 
 ## Unreleased
 
+**Breaking:** `sync` exits 1 when no service could be read, and `show` exits 1 when the
+resource is gone after the refresh; scripts that expected 0 there must handle 1. (#NN, thanks @alfaha)
+
+**Breaking:** `list --ids --format json` prints a JSON array instead of one id per line;
+drop `--format json` to keep the lines. (#NN, thanks @alfaha)
+
+**Breaking:** JSON output withholds `UserData`, as the table does; get it with
+`show <id> --values-for UserData`. (#NN)
+
 ### Added
 
-- `--format json` on every command but `ssh`: `show`, `whoami`, `inspect`, `config`,
-  `switch`, `sync`, `version`, newline-delimited JSON from `tail`, and `{"id"}` from
-  `search images --latest-id`. `--format` is now a global flag; `list --format` is
-  unchanged. See [JSON output](README.md#json-output). (OpenSystemsLab/awless-ro#1)
-- `list --ids --format json` prints an array of ids (per type for a service).
+- `--format json` on every command but `ssh`: `show`, `whoami`, `inspect`, `config`, `switch`,
+  `sync`, `version`, `search images --latest-id`, and newline-delimited `tail`. (#NN, thanks @alfaha)
 - `list --filter` accepts any property a resource carries, not only the printed columns. (#90)
 
 ### Changed
 
-- A command asked for a `--format` it cannot print (`whoami --format csv`) exits 1
-  before doing anything. `list` keeps all five formats.
-- Firewall rules, routes, grants and the other structured lists come out in a fixed
-  order in every format, instead of a different one on each read of the local graph.
-- The MFA code prompt, the first-run region prompt and `config set`'s value prompt
-  are written to stderr.
+- `--format` is a global flag; a command other than `list` refuses a format it cannot print. (#NN, thanks @alfaha)
+- `sync` names the services it could not read on stderr, without `-v`. (#NN, thanks @alfaha)
+- Firewall rules, routes, grants and other structured lists print in a fixed order. (#NN, thanks @alfaha)
+- The MFA code, first-run region and `config set` value prompts go to stderr. (#NN, thanks @alfaha)
 - `list kmskeys` warns once, naming the keys whose `DescribeKey` was denied. (#92)
 
 ### Fixed
 
-- `--format json` withholds `UserData`, as the table already did; only
-  `show --values-for UserData` prints it. `list --format json` used to print it in full.
-- `sync` says which services could not be read, on stderr without `-v` and as
-  `"error"` in JSON, and exits 1 when nothing could be synced, instead of reporting
-  an account with nothing in it.
-- `show` exits 1 with "not found" when the resource is gone after the refresh,
-  instead of exiting 0 having printed nothing.
-- `list <type> --format json` with no results prints `[]` instead of `null`.
-- `list <service> --format json` lists each type's resources in id order.
-- A property holding a float that is not a number no longer fails the whole JSON
-  output; it is `null`.
+- `list <service>` tables no longer print `UserData` in full. (#NN)
+- `list --format json` with no results prints `[]` instead of `null`. (#NN, thanks @alfaha)
+- `list <service> --format json` lists each type in id order. (#NN, thanks @alfaha)
+- A float that is not a number no longer fails JSON output; it prints as `null`. (#NN, thanks @alfaha)
 - `list queues` and `list tables` no longer fail the whole service when a per-item call is denied.
   Denied queues are listed by URL and denied tables are left out, with one warning naming them. (#87)
 - `list accesskeys` and `sync` no longer fail when `ListAccessKeys` is denied for some users.
