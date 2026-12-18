@@ -13,6 +13,8 @@
 ### Changed
 
 - `list kmskeys` warns once, naming the keys whose `DescribeKey` was denied. (#92)
+- `inspect -i port_scanner` shows who can reach each port (CIDRs incl. `::/0`, security groups,
+  prefix lists), names the groups and prints them in a stable order. (#96, thanks @codeafridi)
 
 ### Fixed
 
@@ -22,6 +24,8 @@
   Their keys are left out, with one warning naming them. (#92)
 - `show` says when a missing resource may be absent because its service's `aws.<service>.sync`
   is off, and how to turn it on. (#89)
+- `list securitygroups` and `show` include prefix-list sources in security group rules;
+  re-run `sync` to pick them up. (#96, thanks @codeafridi)
 
 ## v0.6.0
 
