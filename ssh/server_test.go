@@ -2,7 +2,6 @@ package ssh
 
 import (
 	"bytes"
-	"crypto/dsa"
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
@@ -482,7 +481,20 @@ func TestKnownHostKeyAlgorithms(t *testing.T) {
 	}
 	writeKnownHost(t, env.awlessKnownHosts(), rsaHost, rsaPub)
 
-	writeKnownHost(t, env.awlessKnownHosts(), dsaHost, dsaSigner(t).PublicKey())
+	// A DSA key recorded by an older client. It is plain text because x/crypto
+	// 0.60 no longer builds DSA keys; that version skips the line, older ones
+	// parse it. Either way it must not affect the algorithms.
+	f, err := os.OpenFile(env.awlessKnownHosts(), os.O_WRONLY|os.O_APPEND, 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = f.WriteString(knownhosts.Normalize(dsaHost) + " " + dsaHostKey + "\n")
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	secure := gossh.SupportedAlgorithms().HostKeys
 	noInsecure := func(name string, got []string) {
@@ -548,34 +560,8 @@ func sha1RSASigner(t *testing.T, key gossh.AlgorithmSigner) gossh.Signer {
 	return signer
 }
 
-var dsaOnce struct {
-	sync.Once
-	key *dsa.PrivateKey
-	err error
-}
-
-// dsaSigner returns a DSA host key. Generating the parameters is slow, so the key
-// is shared by the tests.
-func dsaSigner(t *testing.T) gossh.Signer {
-	t.Helper()
-	dsaOnce.Do(func() {
-		key := new(dsa.PrivateKey)
-		if dsaOnce.err = dsa.GenerateParameters(&key.Parameters, rand.Reader, dsa.L1024N160); dsaOnce.err != nil {
-			return
-		}
-		if dsaOnce.err = dsa.GenerateKey(key, rand.Reader); dsaOnce.err == nil {
-			dsaOnce.key = key
-		}
-	})
-	if dsaOnce.err != nil {
-		t.Fatal(dsaOnce.err)
-	}
-	signer, err := gossh.NewSignerFromKey(dsaOnce.key)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return signer
-}
+// dsaHostKey is a 1024-bit DSA public key in known_hosts form.
+const dsaHostKey = "ssh-dss AAAAB3NzaC1kc3MAAACBAKHctXl7eQhBOir/tTIRlRFGVGBu+XLJ5Rn3r5mYEFsatJcLCm9J1s2SDk9niZR8kFjFAJ/PqtlSozV+69ED5PJowJWW3lKuxrpjKjdB/1dOSXzGsbmmTJm64EcQd+1/UP3VHLKl2fU0rfZ+2x2HzCir+DqX429PUjfMXWlfsKm3AAAAFQCVgW4wIlSBXj7SjZytlTPvMy4dywAAAIBl73394N7reEHCEg1fJYHY7lvI0y18nErYw5oRmCxv6iD/420URrdLXHn7DXCy0/nDuxeh/JAEgJFL6Bo29bbBoGiscFeELSLOm0CKe0fQ25fSbqa1OXtK/0MaDXAH5z4m0KqLT8ZOeW+ebJ4Yw6SJG10Uy85i8MBZW1/UAM1x4wAAAIEAkU/1YIE9vuUqv+fdWqTzEGyK0xkZgs41CxwARDsgCFjPyxwiFp29lZJw3Etw/yKSECC6JmTq69NXmFDpazbxwd99mkL/0VZwO7oZ1csRnNb7HK0eZgUxHb723Hvbh1aiYPRZLJtR6bSrRCVGYQXM3gmc51Mf7nO1WHc+LecXsII="
 
 // algorithmRecorder is a host key that remembers the algorithm it signed with,
 // which is the host-key algorithm the handshake settled on.
@@ -598,10 +584,12 @@ func (r *algorithmRecorder) algorithms() []string {
 	return slices.Clone(r.used)
 }
 
-// A host offering only ssh-rsa (RSA with SHA-1) or only DSA is refused, whether its
-// key is recorded or not and whether host keys are checked or not: the client never
-// offers those algorithms. The refusal is about the host, so no other user is tried,
-// nothing is asked and nothing is persisted.
+// A host offering only ssh-rsa (RSA with SHA-1) is refused, whether its key is
+// recorded or not and whether host keys are checked or not: the client never offers
+// that algorithm. The refusal is about the host, so no other user is tried, nothing
+// is asked and nothing is persisted. DSA has no case here because x/crypto 0.60 can
+// no longer serve a DSA host key; TestKnownHostKeyAlgorithms checks that the client
+// never offers it.
 func TestDialRefusesInsecureHostKeyAlgorithms(t *testing.T) {
 	cases := []struct {
 		name, offered string
@@ -610,10 +598,6 @@ func TestDialRefusesInsecureHostKeyAlgorithms(t *testing.T) {
 		{"ssh-rsa", gossh.KeyAlgoRSA, func(t *testing.T) (gossh.Signer, gossh.PublicKey) {
 			key := rsaSigner(t)
 			return sha1RSASigner(t, key), key.PublicKey()
-		}},
-		{"dsa", gossh.InsecureKeyAlgoDSA, func(t *testing.T) (gossh.Signer, gossh.PublicKey) {
-			key := dsaSigner(t)
-			return key, key.PublicKey()
 		}},
 	}
 	for _, tc := range cases {
