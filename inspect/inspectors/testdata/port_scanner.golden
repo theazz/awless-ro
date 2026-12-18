@@ -1,43 +1,170 @@
 [
  {
-  "securityGroup": "sg-1",
+  "securityGroup": "sg-open",
+  "name": "bastion",
   "appliesOn": [
    {
-    "id": "i-1",
+    "id": "i-bastion",
     "type": "instance",
-    "name": "web"
+    "name": "bastion-1"
    }
   ],
   "inboundRules": [
    {
-    "PortRange": {
-     "FromPort": 0,
-     "ToPort": 0,
-     "Any": true
+    "rule": {
+     "PortRange": {
+      "FromPort": 22,
+      "ToPort": 22,
+      "Any": false
+     },
+     "Protocol": "tcp",
+     "IPRanges": [
+      "0.0.0.0/0"
+     ],
+     "Sources": null
     },
-    "Protocol": "any",
-    "IPRanges": [
-     "0.0.0.0/0"
-    ],
-    "Sources": null
+    "sourceGroups": [],
+    "openToInternet": true
    }
   ]
  },
  {
-  "securityGroup": "sg-2",
+  "securityGroup": "sg-v6",
+  "name": "web",
+  "appliesOn": [
+   {
+    "id": "i-web",
+    "type": "instance",
+    "name": "web-1"
+   }
+  ],
+  "inboundRules": [
+   {
+    "rule": {
+     "PortRange": {
+      "FromPort": 80,
+      "ToPort": 80,
+      "Any": false
+     },
+     "Protocol": "tcp",
+     "IPRanges": [
+      "0.0.0.0/0"
+     ],
+     "Sources": [
+      "pl-123"
+     ]
+    },
+    "sourceGroups": [],
+    "openToInternet": true
+   },
+   {
+    "rule": {
+     "PortRange": {
+      "FromPort": 443,
+      "ToPort": 443,
+      "Any": false
+     },
+     "Protocol": "tcp",
+     "IPRanges": [
+      "::/0"
+     ],
+     "Sources": null
+    },
+    "sourceGroups": [],
+    "openToInternet": true
+   }
+  ]
+ },
+ {
+  "securityGroup": "sg-peer",
+  "name": "peering",
   "appliesOn": [],
   "inboundRules": [
    {
-    "PortRange": {
-     "FromPort": 22,
-     "ToPort": 22,
-     "Any": false
+    "rule": {
+     "PortRange": {
+      "FromPort": 8080,
+      "ToPort": 8080,
+      "Any": false
+     },
+     "Protocol": "tcp",
+     "IPRanges": null,
+     "Sources": [
+      "sg-elsewhere",
+      "sg-v6"
+     ]
     },
-    "Protocol": "tcp",
-    "IPRanges": [
-     "0.0.0.0/0"
+    "sourceGroups": [
+     {
+      "id": "sg-elsewhere",
+      "type": "notfound"
+     },
+     {
+      "id": "sg-v6",
+      "type": "securitygroup",
+      "name": "web"
+     }
     ],
-    "Sources": null
+    "openToInternet": false
+   }
+  ]
+ },
+ {
+  "securityGroup": "sg-db",
+  "name": "postgres",
+  "appliesOn": [
+   {
+    "id": "i-db",
+    "type": "instance",
+    "name": "db-1"
+   }
+  ],
+  "inboundRules": [
+   {
+    "rule": {
+     "PortRange": {
+      "FromPort": 5432,
+      "ToPort": 5432,
+      "Any": false
+     },
+     "Protocol": "tcp",
+     "IPRanges": [
+      "10.0.0.0/16"
+     ],
+     "Sources": [
+      "sg-open"
+     ]
+    },
+    "sourceGroups": [
+     {
+      "id": "sg-open",
+      "type": "securitygroup",
+      "name": "bastion"
+     }
+    ],
+    "openToInternet": false
+   }
+  ]
+ },
+ {
+  "securityGroup": "sg-anon",
+  "appliesOn": [],
+  "inboundRules": [
+   {
+    "rule": {
+     "PortRange": {
+      "FromPort": 0,
+      "ToPort": 0,
+      "Any": true
+     },
+     "Protocol": "any",
+     "IPRanges": [
+      "10.0.0.0/8"
+     ],
+     "Sources": null
+    },
+    "sourceGroups": [],
+    "openToInternet": false
    }
   ]
  }

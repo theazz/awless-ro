@@ -24,7 +24,7 @@ func showGraph(t *testing.T) *graph.Graph {
 		resourcetest.Subnet("subnet-2").Prop(p.Vpc, "vpc-1").Build(),
 		resourcetest.Subnet("subnet-1").Prop(p.Name, "private").Prop(p.Vpc, "vpc-1").Build(),
 		resourcetest.Instance("i-1").Prop(p.Name, "web").Prop(p.State, "running").
-			Prop(p.Launched, time.Date(2026, 10, 1, 8, 30, 0, 0, time.UTC)).Build(),
+			Prop(p.Launched, time.Date(2026, 10, 1, 8, 30, 0, 0, time.UTC)).Prop(p.Platform, "Windows").Build(),
 		resourcetest.Instance("i-3").Prop(p.Name, "worker").Build(),
 		resourcetest.Instance("i-2").Prop(p.Name, "db").Build(),
 		resourcetest.SecurityGroup("sg-1").Prop(p.Name, "web").Build(),

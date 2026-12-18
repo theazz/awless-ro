@@ -89,8 +89,9 @@ awless-ro list accesskeys --sort created
 awless-ro list elasticips
 ```
 
-**"What is exposed?"** Every security group with the ports it opens and what it is
-attached to; buckets readable by anyone, or by anyone with an AWS account.
+**"What is exposed?"** Every security group with the ports it opens, who can reach
+them, and what it is attached to; buckets readable by anyone, or by anyone with an
+AWS account.
 
 ```sh
 awless-ro inspect -i port_scanner
@@ -378,7 +379,7 @@ awless-ro search images --owner 123456789012 --name 'my-base-*'
 **`inspect` and `tail`.**
 
 ```sh
-awless-ro inspect -i port_scanner     # security groups opening ports, and to what
+awless-ro inspect -i port_scanner     # security groups, their open ports and who can reach them
 awless-ro inspect -i open_buckets
 awless-ro inspect -i bucket_sizer
 awless-ro tail stack-events my-stack --follow
@@ -447,8 +448,10 @@ otherwise `ec2-user`, `ubuntu` and the other usual users are tried in turn, each
 announced on stderr (`trying user ubuntu...`), and a hint to give the user with
 `USER@` is printed if none is accepted. Each wrong user is a failed login in the host's
 auth log, so once you know the user, pass it as `USER@`, especially on hosts behind
-fail2ban. `--print-cli` / `--print-config` say which user they guessed and never open
-a connection.
+fail2ban. `--no-guess-user` turns the fallback off: only a `USER@` or an image-derived
+user is tried, and without one the command fails before opening a connection.
+`--print-cli` / `--print-config` say which user they guessed (with `--no-guess-user`
+they fail the same way instead of guessing) and never open a connection.
 
 **Aliases.** Reference a resource by its `Name` tag anywhere an id is accepted.
 

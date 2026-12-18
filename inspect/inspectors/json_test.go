@@ -3,7 +3,6 @@ package inspectors
 import (
 	"bytes"
 	"encoding/json"
-	"net"
 	"strings"
 	"testing"
 
@@ -87,21 +86,17 @@ func TestOpenBucketsRowsGolden(t *testing.T) {
 	}
 }
 
+// The rows carry what the table says about each rule: who it lets in (CIDRs incl.
+// ::/0, prefix lists, security groups by name) and whether it is open to the
+// internet, in the table's order.
 func TestPortScannerRowsGolden(t *testing.T) {
-	_, all, _ := net.ParseCIDR("0.0.0.0/0")
-	g := graph.NewGraph()
-	g.AddResource(
-		resourcetest.SecurityGroup("sg-2").Prop(properties.InboundRules, []*graph.FirewallRule{
-			{PortRange: graph.PortRange{FromPort: 22, ToPort: 22}, Protocol: "tcp", IPRanges: []*net.IPNet{all}},
-		}).Build(),
-		resourcetest.SecurityGroup("sg-1").Prop(properties.InboundRules, []*graph.FirewallRule{
-			{PortRange: graph.PortRange{Any: true}, Protocol: "any", IPRanges: []*net.IPNet{all}},
-		}).Build(),
-		resourcetest.Instance("i-1").Prop(properties.Name, "web").Build(),
-	)
-	sg, _ := g.GetResource("securitygroup", "sg-1")
-	inst, _ := g.GetResource("instance", "i-1")
-	if err := g.AddAppliesOnRelation(sg, inst); err != nil {
+	g := scanGraph(t)
+	peer := resourcetest.SecurityGroup("sg-peer").
+		Prop(properties.Name, "peering").
+		Prop(properties.InboundRules, []*graph.FirewallRule{
+			mustRule(t, "tcp", 8080, 8080, nil, "sg-v6", "sg-elsewhere"),
+		}).Build()
+	if err := g.AddResource(peer); err != nil {
 		t.Fatal(err)
 	}
 	scanner := &PortScanner{}

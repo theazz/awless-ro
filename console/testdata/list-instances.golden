@@ -8,6 +8,7 @@
   "ID": "i-2",
   "Launched": "2026-10-01T08:30:00Z",
   "Name": "web",
+  "Platform": "Linux/UNIX",
   "SecurityGroups": [
    "sg-1",
    "sg-2"

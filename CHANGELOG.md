@@ -19,6 +19,10 @@ expected 0 there must handle 1. (#NN, thanks @alfaha)
 - `--format json` on every command but `ssh`: `show`, `whoami`, `inspect`, `config`, `switch`,
   `sync`, `version`, `search images --latest-id`, and newline-delimited `tail`. (#NN, thanks @alfaha)
 - `list --filter` accepts any property a resource carries, not only the printed columns. (#90)
+- `ssh --no-guess-user` tries only the user given as `USER@` or derived from the image,
+  instead of falling back to the default login users. (#94, thanks @codeafridi)
+- `list instances` shows the platform AWS reports for the instance (`Linux/UNIX`,
+  `Windows`, ...) in an `OS` column. (#95, thanks @codeafridi)
 
 ### Changed
 
@@ -27,6 +31,8 @@ expected 0 there must handle 1. (#NN, thanks @alfaha)
 - Firewall rules, routes, grants and other structured lists print in a fixed order. (#NN, thanks @alfaha)
 - The MFA code, first-run region and `config set` value prompts go to stderr. (#NN, thanks @alfaha)
 - `list kmskeys` warns once, naming the keys whose `DescribeKey` was denied. (#92)
+- `inspect -i port_scanner` shows who can reach each port (CIDRs incl. `::/0`, security groups,
+  prefix lists), names the groups and prints them in a stable order. (#96, thanks @codeafridi)
 
 ### Fixed
 
@@ -40,6 +46,8 @@ expected 0 there must handle 1. (#NN, thanks @alfaha)
   Their keys are left out, with one warning naming them. (#92)
 - `show` says when a missing resource may be absent because its service's `aws.<service>.sync`
   is off, and how to turn it on. (#89)
+- `list securitygroups` and `show` include prefix-list sources in security group rules;
+  re-run `sync` to pick them up. (#96, thanks @codeafridi)
 
 ## v0.6.0
 

@@ -29,7 +29,7 @@ func jsonGraph(t *testing.T) *graph.Graph {
 	launched := time.Date(2026, 10, 1, 8, 30, 0, 0, time.UTC)
 	g := graph.NewGraph()
 	err := g.AddResource(
-		resourcetest.Instance("i-2").Prop(p.Name, "web").Prop(p.State, "running").Prop(p.Launched, launched).
+		resourcetest.Instance("i-2").Prop(p.Name, "web").Prop(p.State, "running").Prop(p.Launched, launched).Prop(p.Platform, "Linux/UNIX").
 			Prop(p.SecurityGroups, []string{"sg-2", "sg-1"}).Build(),
 		resourcetest.Instance("i-1").Prop(p.Name, "db").Prop(p.State, "stopped").Build(),
 		resourcetest.Subnet("subnet-1").Prop(p.Public, true).Prop(p.Vpc, "vpc-1").Build(),
