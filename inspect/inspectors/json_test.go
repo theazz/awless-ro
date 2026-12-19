@@ -1,0 +1,107 @@
+package inspectors
+
+import (
+	"bytes"
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"github.com/theazz/awless-ro/cloud/properties"
+	"github.com/theazz/awless-ro/graph"
+	"github.com/theazz/awless-ro/graph/resourcetest"
+	"github.com/theazz/awless-ro/internal/golden"
+)
+
+func rowsJSON(t *testing.T, rows interface{}) []byte {
+	t.Helper()
+	var w bytes.Buffer
+	enc := json.NewEncoder(&w)
+	enc.SetIndent("", " ")
+	if err := enc.Encode(rows); err != nil {
+		t.Fatal(err)
+	}
+	return w.Bytes()
+}
+
+func TestBucketSizerRowsGolden(t *testing.T) {
+	g := graph.NewGraph()
+	g.AddResource(
+		object("a", "zebra", 1_500_000_000),
+		object("b", "alpha", 2),
+		object("c", "alpha", 3),
+		resourcetest.S3Object("orphan").Prop(properties.Size, 42).Build(),
+	)
+	sizer := &BucketSizer{}
+	if err := sizer.Inspect(g); err != nil {
+		t.Fatal(err)
+	}
+	var notes bytes.Buffer
+	golden.Assert(t, "bucket_sizer", rowsJSON(t, sizer.Rows(&notes)))
+	if !strings.Contains(notes.String(), "named no bucket") {
+		t.Errorf("the object naming no bucket is not reported on the side:\n%s", notes.String())
+	}
+}
+
+// Nothing fetched is an empty array, with the reason on the side rather than in the
+// data, where it would be read as a bucket.
+func TestBucketSizerRowsWhenNothingWasFetched(t *testing.T) {
+	sizer := &BucketSizer{}
+	if err := sizer.Inspect(graph.NewGraph()); err != nil {
+		t.Fatal(err)
+	}
+	var notes bytes.Buffer
+	if got := string(rowsJSON(t, sizer.Rows(&notes))); got != "[]\n" {
+		t.Errorf("got %s, want []", got)
+	}
+	if !strings.Contains(notes.String(), "aws.storage.s3object.sync") {
+		t.Errorf("the setting that turns object sync on is not mentioned:\n%s", notes.String())
+	}
+}
+
+func TestOpenBucketsRowsGolden(t *testing.T) {
+	grant := func(uri string) *graph.Grant {
+		return &graph.Grant{Permission: "READ", Grantee: graph.Grantee{GranteeID: uri, GranteeType: "Group"}}
+	}
+	g := graph.NewGraph()
+	g.AddResource(
+		resourcetest.Bucket("public-b").Prop(properties.Grants, []*graph.Grant{grant("http://acs.amazonaws.com/groups/global/AllUsers")}).Build(),
+		resourcetest.Bucket("public-a").Prop(properties.Grants, []*graph.Grant{
+			grant("http://acs.amazonaws.com/groups/global/AllUsers"),
+			grant("http://acs.amazonaws.com/groups/global/AuthenticatedUsers"),
+		}).Build(),
+		resourcetest.Bucket("private").Build(),
+	)
+	open := &OpenBuckets{}
+	if err := open.Inspect(g); err != nil {
+		t.Fatal(err)
+	}
+	golden.Assert(t, "open_buckets", rowsJSON(t, open.Rows(nil)))
+
+	none := &OpenBuckets{}
+	if err := none.Inspect(graph.NewGraph()); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(rowsJSON(t, none.Rows(nil))); got != "[]\n" {
+		t.Errorf("got %s, want []", got)
+	}
+}
+
+// The rows carry what the table says about each rule: who it lets in (CIDRs incl.
+// ::/0, prefix lists, security groups by name) and whether it is open to the
+// internet, in the table's order.
+func TestPortScannerRowsGolden(t *testing.T) {
+	g := scanGraph(t)
+	peer := resourcetest.SecurityGroup("sg-peer").
+		Prop(properties.Name, "peering").
+		Prop(properties.InboundRules, []*graph.FirewallRule{
+			mustRule(t, "tcp", 8080, 8080, nil, "sg-v6", "sg-elsewhere"),
+		}).Build()
+	if err := g.AddResource(peer); err != nil {
+		t.Fatal(err)
+	}
+	scanner := &PortScanner{}
+	if err := scanner.Inspect(g); err != nil {
+		t.Fatal(err)
+	}
+	golden.Assert(t, "port_scanner", rowsJSON(t, scanner.Rows(nil)))
+}

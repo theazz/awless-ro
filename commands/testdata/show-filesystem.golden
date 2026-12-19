@@ -1,0 +1,24 @@
+{
+ "type": "filesystem",
+ "properties": {
+  "Created": "2026-10-01T08:30:00Z",
+  "Encrypted": true,
+  "ID": "fs-1",
+  "MountTargetCount": 0,
+  "Name": "shared",
+  "Size": 6144,
+  "State": "available",
+  "Tags": [
+   "Env=prod"
+  ]
+ },
+ "parents": [
+  {
+   "id": "eu-west-1",
+   "type": "region"
+  }
+ ],
+ "children": [],
+ "appliedOn": [],
+ "dependingOn": []
+}

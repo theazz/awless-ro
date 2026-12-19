@@ -25,13 +25,15 @@ import (
 	"github.com/theazz/awless-ro/cloud"
 	"github.com/theazz/awless-ro/cloud/properties"
 	"github.com/theazz/awless-ro/cloud/rdf"
+	"github.com/theazz/awless-ro/console"
 	"github.com/theazz/awless-ro/graph"
 )
 
 type PortScanner struct {
 	inbounds   map[string][]*graph.FirewallRule
-	applyingOn map[string][]string
+	applyingOn map[string][]cloud.Resource
 	names      map[string]string
+	groups     map[string]cloud.Resource
 }
 
 func (p *PortScanner) Name() string {
@@ -45,9 +47,11 @@ func (p *PortScanner) Inspect(g cloud.GraphAPI) error {
 	}
 
 	p.inbounds = make(map[string][]*graph.FirewallRule)
-	p.applyingOn = make(map[string][]string)
+	p.applyingOn = make(map[string][]cloud.Resource)
 	p.names = make(map[string]string)
+	p.groups = make(map[string]cloud.Resource)
 	for _, sg := range sgroups {
+		p.groups[sg.Id()] = sg
 		if name, _ := sg.Properties()[properties.Name].(string); name != "" {
 			p.names[sg.Id()] = name
 		}
@@ -60,13 +64,59 @@ func (p *PortScanner) Inspect(g cloud.GraphAPI) error {
 		if err != nil {
 			return err
 		}
-		for _, r := range res {
-			p.applyingOn[sg.Id()] = append(p.applyingOn[sg.Id()], r.String())
-		}
-		sort.Strings(p.applyingOn[sg.Id()])
+		p.applyingOn[sg.Id()] = append(p.applyingOn[sg.Id()], res...)
 	}
 
 	return nil
+}
+
+// OpenPorts is one row of `inspect -i port_scanner --format json`: a security group,
+// what it applies on, and its inbound rules, in the order the table prints them.
+type OpenPorts struct {
+	SecurityGroup string                `json:"securityGroup"`
+	Name          string                `json:"name,omitempty"`
+	AppliesOn     []console.ResourceRef `json:"appliesOn"`
+	InboundRules  []InboundRule         `json:"inboundRules"`
+}
+
+// InboundRule is a rule as `list securitygroups --format json` prints it, plus what
+// the table says about it: the security groups it lets in, by name, and whether it
+// is open to the internet. CIDRs and prefix lists are in the rule's IPRanges and
+// Sources. The rule is a field of its own: it encodes itself, so embedding it would
+// drop the other two fields.
+type InboundRule struct {
+	Rule           *graph.FirewallRule   `json:"rule"`
+	SourceGroups   []console.ResourceRef `json:"sourceGroups"`
+	OpenToInternet bool                  `json:"openToInternet"`
+}
+
+func (p *PortScanner) Rows(io.Writer) interface{} {
+	rows := []OpenPorts{}
+	for _, id := range p.orderedGroups() {
+		rules := []InboundRule{}
+		for _, rule := range p.orderedRules(id) {
+			rules = append(rules, InboundRule{Rule: rule, SourceGroups: p.sourceGroups(rule), OpenToInternet: isOpenToInternet(rule)})
+		}
+		rows = append(rows, OpenPorts{SecurityGroup: id, Name: p.names[id], AppliesOn: console.RefsTo(p.applyingOn[id]), InboundRules: rules})
+	}
+	return rows
+}
+
+// sourceGroups references the security groups a rule lets in; one that was not
+// synced, such as a group of another account, has the type "notfound".
+func (p *PortScanner) sourceGroups(rule *graph.FirewallRule) []console.ResourceRef {
+	var groups []cloud.Resource
+	for _, source := range rule.Sources {
+		if !strings.HasPrefix(source, "sg-") {
+			continue
+		}
+		if sg, ok := p.groups[source]; ok {
+			groups = append(groups, sg)
+		} else {
+			groups = append(groups, graph.NotFoundResource(source))
+		}
+	}
+	return console.RefsTo(groups)
 }
 
 func (p *PortScanner) Print(w io.Writer) {
@@ -75,7 +125,12 @@ func (p *PortScanner) Print(w io.Writer) {
 		if len(p.applyingOn[id]) == 0 {
 			targets = "nothing"
 		} else {
-			targets = strings.Join(p.applyingOn[id], ", ")
+			names := make([]string, 0, len(p.applyingOn[id]))
+			for _, r := range p.applyingOn[id] {
+				names = append(names, r.String())
+			}
+			sort.Strings(names)
+			targets = strings.Join(names, ", ")
 		}
 		if name := p.names[id]; name != "" {
 			fmt.Fprintf(w, "Securitygroup %s (%s), applying on %s:\n", name, id, targets)

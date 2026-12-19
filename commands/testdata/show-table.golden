@@ -1,0 +1,21 @@
+{
+ "type": "table",
+ "properties": {
+  "BillingMode": "PAY_PER_REQUEST",
+  "Created": "2026-10-01T08:30:00Z",
+  "ID": "users",
+  "ItemCount": 1200,
+  "Name": "users",
+  "Size": 524288,
+  "State": "ACTIVE"
+ },
+ "parents": [
+  {
+   "id": "eu-west-1",
+   "type": "region"
+  }
+ ],
+ "children": [],
+ "appliedOn": [],
+ "dependingOn": []
+}

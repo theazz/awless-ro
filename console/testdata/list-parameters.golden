@@ -1,0 +1,14 @@
+[
+ {
+  "Arn": "arn:aws:ssm:eu-west-1:123456789012:parameter/app/db/host",
+  "Description": "database host",
+  "ID": "/app/db/host",
+  "KMSKey": "alias/aws/ssm",
+  "Modified": "2026-10-01T08:30:00Z",
+  "ModifiedBy": "arn:aws:iam::123456789012:user/ops",
+  "Name": "/app/db/host",
+  "Tier": "Standard",
+  "Type": "SecureString",
+  "Version": "3"
+ }
+]

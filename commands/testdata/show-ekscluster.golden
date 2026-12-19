@@ -1,0 +1,23 @@
+{
+ "type": "ekscluster",
+ "properties": {
+  "Created": "2026-10-01T08:30:00Z",
+  "Endpoint": "https://ABCDEF.gr7.eu-west-1.eks.amazonaws.com",
+  "ID": "prod",
+  "Name": "prod",
+  "State": "ACTIVE",
+  "Tags": [
+   "Env=prod"
+  ],
+  "Version": "1.31"
+ },
+ "parents": [
+  {
+   "id": "eu-west-1",
+   "type": "region"
+  }
+ ],
+ "children": [],
+ "appliedOn": [],
+ "dependingOn": []
+}

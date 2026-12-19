@@ -1,0 +1,20 @@
+{
+ "type": "parameter",
+ "properties": {
+  "ID": "param-1",
+  "Modified": "2026-10-01T08:30:00Z",
+  "Name": "/app/db/host",
+  "Tier": "Standard",
+  "Type": "SecureString",
+  "Version": "3"
+ },
+ "parents": [
+  {
+   "id": "eu-west-1",
+   "type": "region"
+  }
+ ],
+ "children": [],
+ "appliedOn": [],
+ "dependingOn": []
+}

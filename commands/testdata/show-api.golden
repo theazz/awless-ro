@@ -1,0 +1,22 @@
+{
+ "type": "api",
+ "properties": {
+  "Created": "2026-10-01T08:30:00Z",
+  "Endpoint": "https://a1b2c3.execute-api.eu-west-1.amazonaws.com",
+  "ID": "a1b2c3",
+  "Name": "public",
+  "Protocol": "HTTP",
+  "Tags": [
+   "Env=prod"
+  ]
+ },
+ "parents": [
+  {
+   "id": "eu-west-1",
+   "type": "region"
+  }
+ ],
+ "children": [],
+ "appliedOn": [],
+ "dependingOn": []
+}

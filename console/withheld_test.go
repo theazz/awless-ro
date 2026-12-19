@@ -49,6 +49,38 @@ func TestUserDataIsWithheldFromTheResourceTable(t *testing.T) {
 	}
 }
 
+// `list <service>` prints every property of every resource, not a chosen set of
+// columns, so it is the listing where a bootstrap script would appear unasked.
+func TestUserDataIsWithheldFromTheServiceTable(t *testing.T) {
+	const script = "#!/bin/bash\nexport DB_PASSWORD=hunter2\n"
+	res := graph.InitResource("launchconfiguration", "lc-1")
+	res.Properties()[properties.Name] = "web-launch"
+	res.Properties()[properties.UserData] = script
+	g := graph.NewGraph()
+	if err := g.AddResource(res); err != nil {
+		t.Fatal(err)
+	}
+
+	displayer, err := BuildOptions(WithFormat("table")).SetSource(g).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := displayer.Print(&out); err != nil {
+		t.Fatal(err)
+	}
+	printed := out.String()
+	if strings.Contains(printed, "hunter2") {
+		t.Errorf("the bootstrap script was printed:\n%s", printed)
+	}
+	if !strings.Contains(printed, "withheld") {
+		t.Errorf("the property should be listed with a notice rather than dropped:\n%s", printed)
+	}
+	if !strings.Contains(printed, "web-launch") {
+		t.Errorf("an ordinary property went missing:\n%s", printed)
+	}
+}
+
 // Withholding affects how the value is displayed, not whether it is there. The
 // resource keeps it, which is what `show --values-for UserData` reads.
 func TestWithholdingDoesNotRemoveTheProperty(t *testing.T) {
@@ -75,7 +107,7 @@ func TestWithholdingDoesNotRemoveTheProperty(t *testing.T) {
 
 // Displaying one resource ignores --format and always renders the property table, so
 // there is exactly one way the value can be shown and it is the one being guarded.
-// Recorded because the comment on withheldFromTable depends on it.
+// Recorded because the comment on withheldProperties depends on it.
 func TestSingleResourceDisplayIgnoresFormat(t *testing.T) {
 	res := graph.InitResource("launchconfiguration", "lc-1")
 	res.Properties()[properties.Name] = "web-launch"

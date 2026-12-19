@@ -1,0 +1,18 @@
+[
+ {
+  "Arn": "arn:aws:elasticfilesystem:eu-west-1:123456789012:file-system/fs-1",
+  "AvailabilityZone": "eu-west-1a",
+  "Created": "2026-10-01T08:30:00Z",
+  "Encrypted": true,
+  "ID": "fs-1",
+  "MountTargetCount": 0,
+  "Name": "shared",
+  "PerformanceMode": "generalPurpose",
+  "Size": 6144,
+  "State": "available",
+  "Tags": [
+   "Env=prod"
+  ],
+  "ThroughputMode": "bursting"
+ }
+]
