@@ -3,21 +3,21 @@
 ## Unreleased
 
 **Breaking:** `sync` exits 1 when every service failed and nothing was synced, as with
-expired credentials; scripts that expected 0 there must handle 1. (#NN, thanks @alfaha and @Supesharisuto)
+expired credentials; scripts that expected 0 there must handle 1. (#106, thanks @alfaha and @Supesharisuto)
 
 **Breaking:** `show` exits 1 when the resource is gone after the refresh; scripts that
-expected 0 there must handle 1. (#NN, thanks @alfaha and @Supesharisuto)
+expected 0 there must handle 1. (#106, thanks @alfaha and @Supesharisuto)
 
 **Breaking:** `list --ids --format json` prints a JSON array instead of one id per line
-(an object of arrays for a service); drop `--format json` to keep the lines. (#NN, thanks @alfaha and @Supesharisuto)
+(an object of arrays for a service); drop `--format json` to keep the lines. (#106, thanks @alfaha and @Supesharisuto)
 
 **Breaking:** JSON output withholds `UserData`, as the table does; get it with
-`show <id> --values-for UserData`. (#NN)
+`show <id> --values-for UserData`. (#106)
 
 ### Added
 
 - `--format json` on every command but `ssh`: `show`, `whoami`, `inspect`, `config`, `switch`,
-  `sync`, `version`, `search images --latest-id`, and newline-delimited `tail`. (#NN, thanks @alfaha and @Supesharisuto)
+  `sync`, `version`, `search images --latest-id`, and newline-delimited `tail`. (#106, thanks @alfaha and @Supesharisuto)
 - `list --filter` accepts any property a resource carries, not only the printed columns. (#90)
 - `ssh --no-guess-user` tries only the user given as `USER@` or derived from the image,
   instead of falling back to the default login users. (#94, thanks @codeafridi)
@@ -26,20 +26,20 @@ expected 0 there must handle 1. (#NN, thanks @alfaha and @Supesharisuto)
 
 ### Changed
 
-- `--format` is a global flag; a command other than `list` refuses a format it cannot print. (#NN, thanks @alfaha and @Supesharisuto)
-- `sync` names the services it could not read on stderr, without `-v`. (#NN, thanks @alfaha and @Supesharisuto)
-- Firewall rules, routes, grants and other structured lists print in a fixed order. (#NN, thanks @alfaha and @Supesharisuto)
-- The MFA code, first-run region and `config set` value prompts go to stderr. (#NN, thanks @alfaha and @Supesharisuto)
+- `--format` is a global flag; a command other than `list` refuses a format it cannot print. (#106, thanks @alfaha and @Supesharisuto)
+- `sync` names the services it could not read on stderr, without `-v`. (#106, thanks @alfaha and @Supesharisuto)
+- Firewall rules, routes, grants and other structured lists print in a fixed order. (#106, thanks @alfaha and @Supesharisuto)
+- The MFA code, first-run region and `config set` value prompts go to stderr. (#106, thanks @alfaha and @Supesharisuto)
 - `list kmskeys` warns once, naming the keys whose `DescribeKey` was denied. (#92)
 - `inspect -i port_scanner` shows who can reach each port (CIDRs incl. `::/0`, security groups,
   prefix lists), names the groups and prints them in a stable order. (#96, thanks @codeafridi)
 
 ### Fixed
 
-- `list <service>` tables no longer print `UserData` in full. (#NN)
-- `list --format json` with no results prints `[]` instead of `null`. (#NN, thanks @alfaha and @Supesharisuto)
-- `list <service> --format json` lists each type in id order. (#NN, thanks @alfaha and @Supesharisuto)
-- A float that is not a number no longer fails JSON output; it prints as `null`. (#NN, thanks @alfaha and @Supesharisuto)
+- `list <service>` tables no longer print `UserData` in full. (#106)
+- `list --format json` with no results prints `[]` instead of `null`. (#106, thanks @alfaha and @Supesharisuto)
+- `list <service> --format json` lists each type in id order. (#106, thanks @alfaha and @Supesharisuto)
+- A float that is not a number no longer fails JSON output; it prints as `null`. (#106, thanks @alfaha and @Supesharisuto)
 - `list queues` and `list tables` no longer fail the whole service when a per-item call is denied.
   Denied queues are listed by URL and denied tables are left out, with one warning naming them. (#87)
 - `list accesskeys` and `sync` no longer fail when `ListAccessKeys` is denied for some users.
